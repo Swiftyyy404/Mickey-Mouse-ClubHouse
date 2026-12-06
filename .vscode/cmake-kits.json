@@ -1,0 +1,15 @@
+[
+    {
+        "name": "MinGW-w64 GCC 14 (Project2)",
+        "compilers": {
+            "C": "C:/Users/mohel/devtools/mingw/mingw64/bin/gcc.exe",
+            "CXX": "C:/Users/mohel/devtools/mingw/mingw64/bin/g++.exe"
+        },
+        "environmentVariables": {
+            "PATH": "C:/Users/mohel/devtools/mingw/mingw64/bin;${env:PATH}"
+        },
+        "preferredGenerator": {
+            "name": "MinGW Makefiles"
+        }
+    }
+]

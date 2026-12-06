@@ -30,3 +30,19 @@
 *.exe
 *.out
 *.app
+
+# Visual Studio
+.vs/
+*.user
+x64/
+Debug/
+Release/
+
+# Build output
+/*.exe
+/build/
+
+# Keep the libraries and 3D models the project needs
+# (*.a and *.obj are ignored above)
+!external/lib/*.a
+!assets/**/*.obj
