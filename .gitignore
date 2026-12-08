@@ -1,0 +1,7 @@
+*.exe
+.vscode/*
+build/*
+external/*
+!external/third_party/
+external/third_party/*
+!external/third_party/miniaudio.h
