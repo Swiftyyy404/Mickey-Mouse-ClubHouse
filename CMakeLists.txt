@@ -1,8 +1,18 @@
-cmake_minimum_required(VERSION 3.16)
+cmake_minimum_required(VERSION 3.22)
 project(MickyMouseClubHouse)
+
+option(BUILD_SHARED_LIBS "Build shared libraries" OFF)
 
 add_subdirectory(external/glfw-3.5.1)
 add_subdirectory(external/glm)
+
+set(ASSIMP_BUILD_TESTS OFF)
+set(ASSIMP_BUILD_USE_CCACHE OFF)
+set(ASSIMP_BUILD_ZLIB ON)
+set(ASSIMP_INSTALL OFF)
+set(ASSIMP_IGNORE_GIT_HASH ON)
+set(ASSIMP_WARNINGS_AS_ERRORS OFF)
+add_subdirectory(external/assimp)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -22,7 +32,7 @@ target_include_directories(${PROJECT_NAME} PRIVATE
     external/glad/include
     external/third_party
 )
-target_link_libraries(${PROJECT_NAME} PRIVATE glfw OpenGL::GL glm::glm)
+target_link_libraries(${PROJECT_NAME} PRIVATE glfw OpenGL::GL glm::glm assimp::assimp)
 
 if(UNIX AND NOT APPLE)
     find_package(Threads REQUIRED)
