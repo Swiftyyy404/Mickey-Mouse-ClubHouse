@@ -26,13 +26,26 @@ if(NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/main.cpp"
     return()
 endif()
 
-add_executable(${PROJECT_NAME} ${sources})
+add_executable(${PROJECT_NAME}
+    ${sources}
+    render/Object.cpp
+    render/Renderer.cpp
+    render/Shader.cpp
+)
 target_include_directories(${PROJECT_NAME} PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}"
     external/glad/include
     external/third_party
 )
 target_link_libraries(${PROJECT_NAME} PRIVATE glfw OpenGL::GL glm::glm assimp::assimp)
+
+add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E make_directory "$<TARGET_FILE_DIR:${PROJECT_NAME}>/models"
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+        "${CMAKE_CURRENT_SOURCE_DIR}/models/cube.obj"
+        "$<TARGET_FILE_DIR:${PROJECT_NAME}>/models/cube.obj"
+    VERBATIM
+)
 
 if(UNIX AND NOT APPLE)
     find_package(Threads REQUIRED)

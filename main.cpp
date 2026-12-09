@@ -1,15 +1,12 @@
-#include "CONSTANTS.h"
 #define GLAD_GL_IMPLEMENTATION
-
 #include <glad/gl.h>
-#include <GLFW/glfw3.h>
+#undef GLAD_GL_IMPLEMENTATION
 
-#include <CONSTANTS.h>
-#include <State.h>
+#define GLFW_INCLUDE_NONE
+#include "Transition.h"
 
-
-
-#include <iostream>
+#include "CONSTANTS.h"
+#include "render/Renderer.h"
 
 void framebuffer_size_callback(GLFWwindow*, int width, int height) {
     glViewport(0, 0, width, height);
@@ -23,33 +20,31 @@ int main() {
     glfwWindowHint(GLFW_RESIZABLE, GLFW_TRUE);
 
     GLFWwindow* window = glfwCreateWindow(SCREEN_WIDTH, SCREEN_HEIGHT, "Meow", nullptr, nullptr);
-    glfwMakeContextCurrent(window);
-    gladLoadGL(glfwGetProcAddress);
-    glEnable(GL_BLEND);
-    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
+    glfwMakeContextCurrent(window);
+
+    gladLoadGL(glfwGetProcAddress);
+    glfwSwapInterval(1);
     glfwSetFramebufferSizeCallback(window, framebuffer_size_callback);
 
-    double prev = glfwGetTime();
+    glEnable(GL_DEPTH_TEST);
+    glClearColor(0.1f, 0.1f, 0.15f, 1.0f);
+
+    float prev = glfwGetTime();
+
     while (!glfwWindowShouldClose(window)) {
         glfwPollEvents();
-        double next = glfwGetTime();
-        double dt = next - prev;
 
-        prev = next;
+        float cur = glfwGetTime();
+        float dt = cur - prev;
+        prev = cur;
 
-        
-
-        int framebufferWidth, framebufferHeight;
-        glfwGetFramebufferSize(window, &framebufferWidth, &framebufferHeight);
-        glViewport(0, 0, framebufferWidth, framebufferHeight);
-        glClearColor(0.1f, 0.1f, 0.15f, 1.0f);
-        glClear(GL_COLOR_BUFFER_BIT);
-        glfwSwapBuffers(window);
+        transition(window, dt);
     }
 
+    exterminate();
     glfwDestroyWindow(window);
     glfwTerminate();
-    
+
     return 0;
 }
