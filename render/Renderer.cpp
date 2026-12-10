@@ -15,7 +15,7 @@ Shader* shader;
 static glm::mat4 get_view() {
     const glm::vec3 up(0.0f, 1.0f, 0.0f);
     const glm::vec3 center(0.0f, SCENE_HEIGHT / 2.0f, 0.0f);
-    const float far_away = SCENE_HALF_SIZE * 3.0f;
+    const float far_away = SCENE_HALF_SIZE * 2.0f;
 
     glm::vec3 eye = position + glm::vec3(0.0f, EYE_HEIGHT, 0.0f);
     
