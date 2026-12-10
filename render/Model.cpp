@@ -18,7 +18,7 @@ Model::Model(const std::string& path) {
     loadModel(path);
 }
 
-void Model::Draw(Shader &shader) {
+void Model::draw(Shader &shader) {
     for (unsigned int i = 0; i < meshes.size(); i++) {
         meshes[i].draw(shader);
     }
@@ -193,4 +193,11 @@ static unsigned int TextureFromFile(const char* path, const std::string& directo
     stbi_image_free(data);
 
     return textureID;
+}
+
+void Model::exterminate() {
+    for (auto& mesh : meshes) {
+        mesh.exterminate();
+    }
+    meshes.clear();
 }

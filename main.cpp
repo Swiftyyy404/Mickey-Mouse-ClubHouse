@@ -30,6 +30,8 @@ int main() {
     glEnable(GL_DEPTH_TEST);
     glClearColor(0.1f, 0.1f, 0.15f, 1.0f);
 
+    init_renderer();
+    glfwGetCursorPos(window, &prev_mouse_position.x, &prev_mouse_position.y);
     float prev = glfwGetTime();
 
     while (!glfwWindowShouldClose(window)) {
@@ -39,7 +41,11 @@ int main() {
         float dt = cur - prev;
         prev = cur;
 
+        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+        render();
         transition(window, dt);
+    
+        glfwSwapBuffers(window);
     }
 
     exterminate();

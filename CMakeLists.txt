@@ -28,10 +28,13 @@ endif()
 
 add_executable(${PROJECT_NAME}
     ${sources}
-    render/Object.cpp
+    render/Mesh.cpp
+    render/Model.cpp
     render/Renderer.cpp
     render/Shader.cpp
+    render/Object.cpp
 )
+set_property(SOURCE render/Model.cpp APPEND PROPERTY COMPILE_DEFINITIONS STB_IMAGE_IMPLEMENTATION)
 target_include_directories(${PROJECT_NAME} PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}"
     external/glad/include

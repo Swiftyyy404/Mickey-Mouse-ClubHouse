@@ -1,0 +1,21 @@
+#pragma once
+
+#include <render/Model.h>
+
+class Object {
+  public:
+    Object(Model* model);
+
+    void setPosition(glm::vec3 _pos);
+    void setRotation(glm::vec3 _rotation);
+    void setScale(glm::vec3 _scale);
+
+    void draw(Shader& shader);
+
+  private:
+    Model* model;
+
+    glm::vec3 pos{0.0f};
+    glm::vec3 rotation{1.0f, 0.0f, 0.0f};
+    glm::vec3 scale{1.0f};
+};

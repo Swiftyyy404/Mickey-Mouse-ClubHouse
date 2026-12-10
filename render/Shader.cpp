@@ -107,3 +107,7 @@ void Shader::checkCompileErrors(unsigned int shader) {
         }
     }
 }
+
+void Shader::exterminate() {
+    glDeleteProgram(ID);
+}
