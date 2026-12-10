@@ -24,11 +24,10 @@ static glm::mat4 get_view() {
             return glm::lookAt(eye, eye + forward, up);
 
         case CameraView::THIRD_PERSON: {
-            glm::vec3 flat_forward = glm::normalize(glm::vec3(forward.x, 0.0f, forward.z));
-            glm::vec3 right = glm::normalize(glm::cross(flat_forward, up));
+            glm::vec3 right = glm::normalize(glm::cross(forward, up));
 
             glm::vec3 cam = eye - forward * TP_DISTANCE + up * TP_HEIGHT + right * TP_SHOULDER;
-            cam.y = std::max(cam.y, 0.2f);
+            cam.y = std::max(cam.y, 0.2f); // prevent camera from going below ground when you look up
 
             return glm::lookAt(cam, eye + right * TP_SHOULDER, up);
         }
