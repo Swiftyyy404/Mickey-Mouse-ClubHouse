@@ -50,10 +50,9 @@ static glm::mat4 get_projection() {
     if (camera_view == CameraView::FIRST_PERSON || camera_view == CameraView::THIRD_PERSON)
         return glm::perspective(glm::radians(FOV), aspect_ratio, 0.1f, 100.0f);
 
-    float need_half_w = SCENE_HALF_SIZE;
     float need_half_h = (camera_view == CameraView::TOP) ? SCENE_HALF_SIZE : (SCENE_HEIGHT / 2.0f);
 
-    float half_h = std::max(need_half_h, need_half_w / aspect_ratio) * 1.1f;
+    float half_h = std::max(need_half_h, SCENE_HALF_SIZE / aspect_ratio);
     float half_w = half_h * aspect_ratio;
 
     return glm::ortho(-half_w, half_w, -half_h, half_h, 0.1f, SCENE_HALF_SIZE * 6.0f);
