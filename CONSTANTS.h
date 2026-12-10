@@ -4,6 +4,8 @@
 #define SCREEN_HEIGHT static_cast<float>(720)
 
 #define MOUSE_SENSITIVITY static_cast<float>(0.003)
+#define TURN_SPEED static_cast<float>(1.5)
+#define PLAYER_RADIUS static_cast<float>(30)   // how close the player can get to the room edge
 #define SPEED static_cast<float>(300)
 
 #define PLAYER_HEIGHT static_cast<float>(100)

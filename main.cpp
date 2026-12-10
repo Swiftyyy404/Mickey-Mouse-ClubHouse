@@ -14,28 +14,6 @@ void framebuffer_size_callback(GLFWwindow*, int width, int height) {
         aspect_ratio = (float)width / height;
 }
 
-void key_callback(GLFWwindow* window, int key, int, int action, int) {
-    if (key == GLFW_KEY_ESCAPE && action == GLFW_PRESS) {
-        glfwSetWindowShouldClose(window, GLFW_TRUE);
-    }
-    //TODO: REMOVE
-    if (key == GLFW_KEY_1 && action == GLFW_PRESS) {
-        camera_view = CameraView::FIRST_PERSON;
-    }
-    if (key == GLFW_KEY_2 && action == GLFW_PRESS) {
-        camera_view = CameraView::THIRD_PERSON;
-    }
-    if (key == GLFW_KEY_3 && action == GLFW_PRESS) {
-        camera_view = CameraView::TOP;
-    }
-    if (key == GLFW_KEY_4 && action == GLFW_PRESS) {
-        camera_view = CameraView::FRONT;
-    }
-    if (key == GLFW_KEY_5 && action == GLFW_PRESS) {
-        camera_view = CameraView::SIDE;
-    }
-}
-
 int main() {
     glfwInit();
     glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
