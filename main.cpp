@@ -10,6 +10,8 @@
 
 void framebuffer_size_callback(GLFWwindow*, int width, int height) {
     glViewport(0, 0, width, height);
+    if (height > 0)
+        aspect_ratio = (float)width / height;
 }
 
 int main() {
