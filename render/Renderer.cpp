@@ -6,6 +6,7 @@
 
 #include <glad/gl.h>
 #include <glm/gtc/matrix_transform.hpp>
+#include <algorithm>
 
 namespace {
     constexpr auto getScale = [](glm::vec3 min, glm::vec3 max) {
@@ -35,6 +36,52 @@ Shader* shader;
 Model* kitchenFloorModel;
 Model* bedroomFloorModel;
 
+static glm::mat4 get_view() {
+    const glm::vec3 up(0.0f, 1.0f, 0.0f);
+    const glm::vec3 center(SCENE_HALF_SIZE, SCENE_HEIGHT / 2.0f, SCENE_HALF_SIZE);
+    const float far_away = SCENE_HALF_SIZE * 2.0f;
+
+    glm::vec3 eye = position + glm::vec3(0.0f, EYE_HEIGHT, 0.0f);
+    
+    switch (camera_view) {
+        case CameraView::FIRST_PERSON:
+            return glm::lookAt(eye, eye + forward, up);
+
+        case CameraView::THIRD_PERSON: {
+            glm::vec3 right = glm::normalize(glm::cross(forward, up));
+
+            glm::vec3 cam = eye - forward * TP_DISTANCE + up * TP_HEIGHT + right * TP_SHOULDER;
+            cam.y = std::max(cam.y, 10.0f); // prevent camera from going below ground when you look up
+
+            return glm::lookAt(cam, eye + right * TP_SHOULDER, up);
+        }
+
+        case CameraView::TOP:
+            return glm::lookAt(glm::vec3(SCENE_HALF_SIZE, far_away, SCENE_HALF_SIZE), glm::vec3(SCENE_HALF_SIZE, 0.0f, SCENE_HALF_SIZE), glm::vec3(0.0f, 0.0f, -1.0f));
+
+        case CameraView::FRONT:
+            return glm::lookAt(center + glm::vec3(0.0f, 0.0f, far_away), center, up);
+
+        case CameraView::SIDE:
+            return glm::lookAt(center + glm::vec3(far_away, 0.0f, 0.0f), center, up);
+
+        default:
+            return glm::mat4(1.0f);
+    }
+}
+
+static glm::mat4 get_projection() {
+    if (camera_view == CameraView::FIRST_PERSON || camera_view == CameraView::THIRD_PERSON)
+        return glm::perspective(glm::radians(FOV), aspect_ratio, 1.0f, 3000.0f);
+
+    float need_half_h = (camera_view == CameraView::TOP) ? SCENE_HALF_SIZE : (SCENE_HEIGHT / 2.0f);
+
+    float half_h = std::max(need_half_h, SCENE_HALF_SIZE / aspect_ratio);
+    float half_w = half_h * aspect_ratio;
+
+    return glm::ortho(-half_w, half_w, -half_h, half_h, 1.0f, 3000.0f);
+}
+
 void init_renderer() {
     kitchenFloorModel = new Model("models/kitchen-floor/floor.obj");
     bedroomFloorModel = new Model("models/bedroom-floor/floor.obj");
@@ -48,16 +95,8 @@ void render() {
 
     shader->use();
 
-    glm::mat4 view = glm::lookAt(
-        position, 
-        position + forward, 
-        glm::vec3(0, 1, 0)
-    );
-    glm::mat4 projection = glm::perspective(
-        glm::radians(60.0f),
-        SCREEN_WIDTH / SCREEN_HEIGHT,
-        1.0f, 3000.0f
-    );
+    glm::mat4 view = get_view();
+    glm::mat4 projection = get_projection();
 
     shader->setMat4("view", view);
     shader->setMat4("projection", projection);

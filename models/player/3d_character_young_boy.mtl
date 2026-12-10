@@ -1,0 +1,97 @@
+# Made Good Designs: materials from 3d_character_young_boy.glb (glTF colour factors written as they are)
+
+newmtl Wolf3D_Eye
+Kd 1 1 1
+Ks 0 0 0
+Ns 0
+Pr 1
+Pm 0
+d 1
+illum 2
+map_Kd texture_1.jpg
+
+newmtl Wolf3D_Body
+Kd 1 1 1
+Ks 0.2236 0.2236 0.2236
+Ns 200
+Pr 0.5528
+Pm 0
+d 1
+illum 2
+map_Kd texture_2.jpg
+norm texture_3.jpg
+
+newmtl Wolf3D_Glasses
+Kd 0.0023 0.0017 0.0018
+Ks 0.275 0.275 0.275
+Ns 302.5
+Pr 0.45
+Pm 0
+d 1
+illum 2
+
+newmtl Wolf3D_Hair
+Kd 1 1 1
+Ks 0.075 0.075 0.075
+Ns 22.5
+Pr 0.85
+Pm 0
+d 1
+illum 2
+map_Kd texture_4.jpg
+norm texture_5.png
+
+newmtl Wolf3D_Skin
+Kd 1 1 1
+Ks 0.15 0.15 0.15
+Ns 90
+Pr 0.7
+Pm 0
+d 1
+illum 2
+map_Kd texture_6.jpg
+
+newmtl Wolf3D_Outfit_Bottom
+Kd 1 1 1
+Ks 0 0 0
+Ns 0
+Pr 1
+Pm 0
+d 1
+illum 2
+map_Kd texture_7.jpg
+norm texture_9.jpg
+map_Pr -imfchan g texture_8.png
+map_Pm -imfchan b texture_8.png
+
+newmtl Wolf3D_Outfit_Footwear
+Kd 1 1 1
+Ks 0.3171 0.3171 0.3171
+Ns 402.2
+Pr 0.3658
+Pm 0
+d 1
+illum 2
+map_Kd texture_10.jpg
+norm texture_11.jpg
+
+newmtl Wolf3D_Outfit_Top
+Kd 1 1 1
+Ks 0.0705 0.0705 0.0705
+Ns 19.9
+Pr 0.8591
+Pm 0.1318
+d 1
+illum 2
+map_Kd texture_12.jpg
+norm texture_13.jpg
+
+newmtl Wolf3D_Teeth
+Kd 1 1 1
+Ks 0 0 0
+Ns 0
+Pr 1
+Pm 0
+d 1
+illum 2
+map_Kd texture_14.jpg
