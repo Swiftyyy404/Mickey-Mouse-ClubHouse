@@ -20,3 +20,15 @@
 #define SCENE_HALF_SIZE (ROOM_SIZE / 2.0f)  // half the size of each room (used as x and z center)
 #define SCENE_HEIGHT 300.0f                 // TODO: set to tallest thing in the room (prob ceiling)
 
+#define KITCHEN_STOVE_SIZE (glm::vec3(80.0f, 1.0f, 85.0f))
+#define KITCHEN_STOVE_POSITION (glm::vec3(110.0f, 0.0f, 735.0f))
+
+#define KITCHEN_COUNTER_SIZE (glm::vec3(100.0f, 1.0f, 280.0f))
+#define KITCHEN_COUNTER_POSITION (glm::vec3(125.0f, 0.0f, 535.0f))
+
+#define KITCHEN_TABLE_SIZE (glm::vec3(215.0f, 1.0f, 95.0f))
+#define KITCHEN_TABLE_POSITION (glm::vec3(780.0f, 0.0f, 430.0f))
+
+#define KITCHEN_CHAIR_SIZE (glm::vec3(50.0f, 1.0f, 55.0f))
+#define KITCHEN_CHAIR_POSITION (glm::vec3(780.0f, 0.0f, 515.0f))
+
