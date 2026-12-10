@@ -1,0 +1,14 @@
+# Made Good Designs: materials from table_lamp.glb (glTF colour factors written as they are)
+
+newmtl Material.001
+Kd 1 1 1
+Ks 0 0 0
+Ns 0
+Pr 1
+Pm 1
+d 1
+illum 2
+map_Kd texture_1.png
+norm texture_3.png
+map_Pr -imfchan g texture_2.png
+map_Pm -imfchan b texture_2.png
