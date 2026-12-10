@@ -32,7 +32,7 @@ inline void transition(GLFWwindow* window, float dt) {
     glm::vec3 r = glm::normalize(glm::cross(f, glm::vec3(0.0f, 1.0f, 0.0f)));
 
     if (glfwGetKey(window, GLFW_KEY_W)) position += f * dt * SPEED; 
-    else if (glfwGetKey(window, GLFW_KEY_A)) position -= r * dt * SPEED;
-    else if (glfwGetKey(window, GLFW_KEY_S)) position -= f * dt * SPEED;
-    else if (glfwGetKey(window, GLFW_KEY_D)) position += r * dt * SPEED;
+    if (glfwGetKey(window, GLFW_KEY_A)) position -= r * dt * SPEED;
+    if (glfwGetKey(window, GLFW_KEY_S)) position -= f * dt * SPEED;
+    if (glfwGetKey(window, GLFW_KEY_D)) position += r * dt * SPEED;
 }

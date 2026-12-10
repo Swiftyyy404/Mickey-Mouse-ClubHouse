@@ -53,6 +53,7 @@ void Mesh::draw(Shader &shader) {
         shader.setInt(("material." + name + number).c_str(), i);
         glBindTexture(GL_TEXTURE_2D, textures[i].id);
     }
+    shader.setBool("hasDiffuseTexture", diffuseNr > 1);
     glActiveTexture(GL_TEXTURE0);
 
     glBindVertexArray(VAO);
