@@ -38,7 +38,7 @@ Model* bedroomFloorModel;
 
 static glm::mat4 get_view() {
     const glm::vec3 up(0.0f, 1.0f, 0.0f);
-    const glm::vec3 center(0.0f, SCENE_HEIGHT / 2.0f, 0.0f);
+    const glm::vec3 center(SCENE_HALF_SIZE, SCENE_HEIGHT / 2.0f, SCENE_HALF_SIZE);
     const float far_away = SCENE_HALF_SIZE * 2.0f;
 
     glm::vec3 eye = position + glm::vec3(0.0f, EYE_HEIGHT, 0.0f);
@@ -51,13 +51,13 @@ static glm::mat4 get_view() {
             glm::vec3 right = glm::normalize(glm::cross(forward, up));
 
             glm::vec3 cam = eye - forward * TP_DISTANCE + up * TP_HEIGHT + right * TP_SHOULDER;
-            cam.y = std::max(cam.y, 0.2f); // prevent camera from going below ground when you look up
+            cam.y = std::max(cam.y, 10.0f); // prevent camera from going below ground when you look up
 
             return glm::lookAt(cam, eye + right * TP_SHOULDER, up);
         }
 
         case CameraView::TOP:
-            return glm::lookAt(glm::vec3(0.0f, far_away, 0.0f), glm::vec3(0.0f), glm::vec3(0.0f, 0.0f, -1.0f));
+            return glm::lookAt(glm::vec3(SCENE_HALF_SIZE, far_away, SCENE_HALF_SIZE), glm::vec3(SCENE_HALF_SIZE, 0.0f, SCENE_HALF_SIZE), glm::vec3(0.0f, 0.0f, -1.0f));
 
         case CameraView::FRONT:
             return glm::lookAt(center + glm::vec3(0.0f, 0.0f, far_away), center, up);
@@ -72,14 +72,14 @@ static glm::mat4 get_view() {
 
 static glm::mat4 get_projection() {
     if (camera_view == CameraView::FIRST_PERSON || camera_view == CameraView::THIRD_PERSON)
-        return glm::perspective(glm::radians(FOV), aspect_ratio, 0.1f, 100.0f);
+        return glm::perspective(glm::radians(FOV), aspect_ratio, 1.0f, 3000.0f);
 
     float need_half_h = (camera_view == CameraView::TOP) ? SCENE_HALF_SIZE : (SCENE_HEIGHT / 2.0f);
 
     float half_h = std::max(need_half_h, SCENE_HALF_SIZE / aspect_ratio);
     float half_w = half_h * aspect_ratio;
 
-    return glm::ortho(-half_w, half_w, -half_h, half_h, 0.1f, SCENE_HALF_SIZE * 6.0f);
+    return glm::ortho(-half_w, half_w, -half_h, half_h, 1.0f, 3000.0f);
 }
 
 void init_renderer() {
