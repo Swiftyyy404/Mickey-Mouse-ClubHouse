@@ -1,10 +1,12 @@
 #pragma once
 
-#define SCREEN_WIDTH 1280
-#define SCREEN_HEIGHT 720
+#define SCREEN_WIDTH static_cast<float>(1280)
+#define SCREEN_HEIGHT static_cast<float>(720)
 
-#define MOUSE_SENSITIVITY 0.003
+#define MOUSE_SENSITIVITY static_cast<float>(0.003)
 #define SPEED static_cast<float>(1)
+
+#define PLAYER_HEIGHT static_cast<float>(100)
 
 #define FOV 60.0f
 #define EYE_HEIGHT 1.7f  // the height of camera from feet

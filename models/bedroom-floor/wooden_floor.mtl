@@ -1,0 +1,12 @@
+# Made Good Designs: materials from wooden_floor.glb (glTF colour factors written as they are)
+
+newmtl Mat_Floor
+Kd 1 1 1
+Ks 0.125 0.125 0.125
+Ns 62.5
+Pr 0.75
+Pm 0
+d 1
+illum 2
+map_Kd texture_1.png
+norm texture_2.png
