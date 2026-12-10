@@ -3,6 +3,7 @@
 #include "State.h"
 #include "render/Object.h"
 #include "CONSTANTS.h"
+#include "Player.h"
 
 #include <glad/gl.h>
 #include <glm/gtc/matrix_transform.hpp>
@@ -125,6 +126,8 @@ void init_renderer() {
     bedroomTableModel = new Model("models/wooden-table/wooden-table.obj");
     bedroomBedFrameModel = new Model("models/bed-frame/frame.obj");
     bedroomTvModel = new Model("models/TV/tv.obj");
+    
+    init_player();
 
     shader = new Shader("render/shaders/VertexShader.glsl", "render/shaders/FragSheder.glsl");
 }
@@ -237,6 +240,7 @@ void render() {
     bedroomTv.setRotation(glm::vec3(0.0f, 4.953257f, 0.0f));
     bedroomTv.setPosition(BEDROOM_TV_POSITION + tvTranslate);
     bedroomTv.draw(*shader);
+    draw_player(*shader);
 }
 
 
@@ -259,4 +263,5 @@ void exterminate() {
     delete bedroomTableModel;
     delete bedroomBedFrameModel;
     delete bedroomTvModel;
+    exterminate_player();
 }

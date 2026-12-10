@@ -33,6 +33,7 @@ add_executable(${PROJECT_NAME}
     render/Renderer.cpp
     render/Shader.cpp
     render/Object.cpp
+    render/Player.cpp
 )
 set_property(SOURCE render/Model.cpp APPEND PROPERTY COMPILE_DEFINITIONS STB_IMAGE_IMPLEMENTATION)
 target_include_directories(${PROJECT_NAME} PRIVATE
