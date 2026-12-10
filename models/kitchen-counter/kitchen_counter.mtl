@@ -1,0 +1,77 @@
+# Made Good Designs: materials from kitchen_counter.glb (glTF colour factors written as they are)
+
+newmtl Basin
+Kd 1 1 1
+Ks 0 0 0
+Ns 0
+Pr 1
+Pm 0
+d 1
+illum 2
+map_Kd texture_1.png
+map_Pr -imfchan g texture_2.png
+map_Pm -imfchan b texture_2.png
+
+newmtl Main
+Kd 1 1 1
+Ks 0 0 0
+Ns 0
+Pr 1
+Pm 0.0139
+d 1
+illum 2
+map_Kd texture_3.png
+norm texture_5.png
+map_Pr -imfchan g texture_4.png
+map_Pm -imfchan b texture_4.png
+
+newmtl material
+Kd 1 1 1
+Ks 0 0 0
+Ns 0
+Pr 1
+Pm 0.0868
+d 1
+illum 2
+map_Kd texture_6.png
+map_Pr -imfchan g texture_7.png
+map_Pm -imfchan b texture_7.png
+
+newmtl Doors
+Kd 1 1 1
+Ks 0 0 0
+Ns 0
+Pr 1
+Pm 0
+d 1
+illum 2
+map_Kd texture_8.png
+norm texture_10.png
+map_Pr -imfchan g texture_9.png
+map_Pm -imfchan b texture_9.png
+
+newmtl Handles
+Kd 1 1 1
+Ks 0 0 0
+Ns 0
+Pr 1
+Pm 1
+d 1
+illum 2
+map_Kd texture_11.png
+norm texture_13.png
+map_Pr -imfchan g texture_12.png
+map_Pm -imfchan b texture_12.png
+
+newmtl Faucet
+Kd 1 1 1
+Ks 0 0 0
+Ns 0
+Pr 1
+Pm 1
+d 1
+illum 2
+map_Kd texture_14.png
+norm texture_16.png
+map_Pr -imfchan g texture_15.png
+map_Pm -imfchan b texture_15.png
