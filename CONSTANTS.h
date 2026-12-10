@@ -34,3 +34,15 @@
 #define KITCHEN_CHAIR_SIZE (glm::vec3(50.0f, 1.0f, 55.0f))
 #define KITCHEN_CHAIR_POSITION (glm::vec3(780.0f, 0.0f, 515.0f))
 
+#define BEDROOM_LAMP_SIZE (glm::vec3(18.0f, 1.0f, 18.0f))
+#define BEDROOM_LAMP_POSITION (glm::vec3(735.0f, 0.0f, 1255.0f))
+
+#define BEDROOM_TABLE_SIZE (glm::vec3(200.0f, 80.0f, 75.0f))
+#define BEDROOM_TABLE_POSITION (glm::vec3(765.0f, 0.0f, 1255.0f))
+
+#define BEDROOM_BED_FRAME_SIZE (glm::vec3(210.0f, 1.0f, 300.0f))
+#define BEDROOM_BED_FRAME_POSITION (glm::vec3(765.0f, 0.0f, 1690.0f))
+
+#define BEDROOM_TV_SIZE (glm::vec3(84.70f, 1.0f, 83.78f))
+#define BEDROOM_TV_POSITION (glm::vec3(580.0f, 0.0f, 1650.0f))
+

@@ -41,6 +41,19 @@ namespace {
 
     constexpr glm::vec3 kitchenChairMin(-0.239114f, 0.023896f, -0.279995f);
     constexpr glm::vec3 kitchenChairMax(0.250050f, 1.008020f, 0.202671f);
+
+    constexpr glm::vec3 bedroomLampMin(-9.056235f, -0.000001f, -9.056267f);
+    constexpr glm::vec3 bedroomLampMax(9.056243f, 47.528657f, 9.056207f);
+
+    constexpr glm::vec3 bedroomTableMin(-68.385160f, -0.108752f, -46.664089f);
+    constexpr glm::vec3 bedroomTableMax(68.385175f, 113.592402f, 5.245422f);
+    constexpr float bedroomTableTop = 100.235954f;
+
+    constexpr glm::vec3 bedroomBedFrameMin(-457.051009f, 0.0f, -1003.275037f);
+    constexpr glm::vec3 bedroomBedFrameMax(447.605997f, 1201.483965f, 998.450994f);
+
+    constexpr glm::vec3 bedroomTvMin(-0.936947f, -0.295783f, -1.574701f);
+    constexpr glm::vec3 bedroomTvMax(0.783448f, 1.351647f, 0.126943f);
 }
 
 Shader* shader;
@@ -51,6 +64,10 @@ Model* kitchenStoveModel;
 Model* kitchenCounterModel;
 Model* kitchenTableModel;
 Model* kitchenChairModel;
+Model* bedroomLampModel;
+Model* bedroomTableModel;
+Model* bedroomBedFrameModel;
+Model* bedroomTvModel;
 
 static glm::mat4 get_view() {
     const glm::vec3 up(0.0f, 1.0f, 0.0f);
@@ -105,6 +122,11 @@ void init_renderer() {
     kitchenCounterModel = new Model("models/kitchen-counter/counter.obj");
     kitchenTableModel = new Model("models/wooden-table/table.obj");
     kitchenChairModel = new Model("models/dining-chair/chair.obj");
+    bedroomLampModel = new Model("models/lamp/lamp.obj");
+    bedroomTableModel = new Model("models/wooden-table/wooden-table.obj");
+    bedroomBedFrameModel = new Model("models/bed-frame/frame.obj");
+    bedroomTvModel = new Model("models/TV/tv.obj");
+    
     init_player();
 
     shader = new Shader("render/shaders/VertexShader.glsl", "render/shaders/FragSheder.glsl");
@@ -178,6 +200,46 @@ void render() {
     kitchenChair.setPosition(KITCHEN_CHAIR_POSITION + chairTranslate);
     kitchenChair.draw(*shader);
 
+    Object bedroomTable(bedroomTableModel);
+    const glm::vec3 bedroomTableFit = getScale(bedroomTableMin, bedroomTableMax) * BEDROOM_TABLE_SIZE;
+    const float bedroomTableScale = std::min({bedroomTableFit.x, bedroomTableFit.y, bedroomTableFit.z});
+    glm::vec3 bedroomTableTranslate = getTranslate(bedroomTableMin, bedroomTableMax) * bedroomTableScale;
+    bedroomTableTranslate.y = -bedroomTableMin.y * bedroomTableScale;
+    bedroomTable.setScale(glm::vec3(bedroomTableScale));
+    bedroomTable.setRotation(glm::vec3(0.0f));
+    bedroomTable.setPosition(BEDROOM_TABLE_POSITION + bedroomTableTranslate);
+    bedroomTable.draw(*shader);
+
+    Object bedroomLamp(bedroomLampModel);
+    const glm::vec3 lampFit = getScale(bedroomLampMin, bedroomLampMax) * BEDROOM_LAMP_SIZE;
+    const float lampScale = std::min(lampFit.x, lampFit.z);
+    const float tabletopY = BEDROOM_TABLE_POSITION.y + bedroomTableTranslate.y + bedroomTableTop * bedroomTableScale;
+    glm::vec3 lampTranslate = getTranslate(bedroomLampMin, bedroomLampMax) * lampScale;
+    lampTranslate.y = tabletopY - bedroomLampMin.y * lampScale;
+    bedroomLamp.setScale(glm::vec3(lampScale));
+    bedroomLamp.setRotation(glm::vec3(0.0f));
+    bedroomLamp.setPosition(BEDROOM_LAMP_POSITION + lampTranslate);
+    bedroomLamp.draw(*shader);
+
+    Object bedroomBedFrame(bedroomBedFrameModel);
+    const glm::vec3 bedFrameFit = getScale(bedroomBedFrameMin, bedroomBedFrameMax) * BEDROOM_BED_FRAME_SIZE;
+    const float bedFrameScale = std::min(bedFrameFit.x, bedFrameFit.z);
+    glm::vec3 bedFrameTranslate = getTranslate(bedroomBedFrameMin, bedroomBedFrameMax) * bedFrameScale;
+    bedFrameTranslate.y = -bedroomBedFrameMin.y * bedFrameScale;
+    bedroomBedFrame.setScale(glm::vec3(bedFrameScale));
+    bedroomBedFrame.setRotation(glm::vec3(0.0f, 180.0f, 0.0f));
+    bedroomBedFrame.setPosition(BEDROOM_BED_FRAME_POSITION + bedFrameTranslate);
+    bedroomBedFrame.draw(*shader);
+
+    Object bedroomTv(bedroomTvModel);
+    const glm::vec3 tvFit = getScale(bedroomTvMin, bedroomTvMax) * BEDROOM_TV_SIZE;
+    const float tvScale = std::min(tvFit.x, tvFit.z);
+    glm::vec3 tvTranslate = getTranslate(bedroomTvMin, bedroomTvMax) * tvScale;
+    tvTranslate.y = -bedroomTvMin.y * tvScale;
+    bedroomTv.setScale(glm::vec3(tvScale));
+    bedroomTv.setRotation(glm::vec3(0.0f, 4.953257f, 0.0f));
+    bedroomTv.setPosition(BEDROOM_TV_POSITION + tvTranslate);
+    bedroomTv.draw(*shader);
     draw_player(*shader);
 }
 
@@ -189,9 +251,17 @@ void exterminate() {
     kitchenCounterModel->exterminate();
     kitchenTableModel->exterminate();
     kitchenChairModel->exterminate();
+    bedroomLampModel->exterminate();
+    bedroomTableModel->exterminate();
+    bedroomBedFrameModel->exterminate();
+    bedroomTvModel->exterminate();
     delete kitchenStoveModel;
     delete kitchenCounterModel;
     delete kitchenTableModel;
     delete kitchenChairModel;
+    delete bedroomLampModel;
+    delete bedroomTableModel;
+    delete bedroomBedFrameModel;
+    delete bedroomTvModel;
     exterminate_player();
 }

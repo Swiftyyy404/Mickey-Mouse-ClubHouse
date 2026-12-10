@@ -1,0 +1,14 @@
+# Made Good Designs: materials from victorian_antique_wooden_table__game_ready.glb (glTF colour factors written as they are)
+
+newmtl M_VictorianTable
+Kd 1 1 1
+Ks 0.2064 0.2064 0.2064
+Ns 170.3
+Pr 0.5873
+Pm 1
+d 1
+illum 2
+map_Kd texture_1.jpg
+norm texture_3.png
+map_Pr -imfchan g texture_2.png
+map_Pm -imfchan b texture_2.png
