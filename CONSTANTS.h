@@ -11,7 +11,7 @@
 #define ROOM_SIZE 1000
 
 #define FOV 60.0f
-#define EYE_HEIGHT (PLAYER_HEIGHT * 0.93f) // the height of camera from feet
+#define EYE_HEIGHT (PLAYER_HEIGHT * 0.93f)
 
 #define TP_HEIGHT 30.0f
 #define TP_DISTANCE 170.f

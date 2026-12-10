@@ -3,6 +3,7 @@
 #include "State.h"
 #include "render/Object.h"
 #include "CONSTANTS.h"
+#include "Player.h"
 
 #include <glad/gl.h>
 #include <glm/gtc/matrix_transform.hpp>
@@ -85,6 +86,7 @@ static glm::mat4 get_projection() {
 void init_renderer() {
     kitchenFloorModel = new Model("models/kitchen-floor/floor.obj");
     bedroomFloorModel = new Model("models/bedroom-floor/floor.obj");
+    init_player();
 
     shader = new Shader("render/shaders/VertexShader.glsl", "render/shaders/FragSheder.glsl");
 }
@@ -117,10 +119,12 @@ void render() {
 
     kitchenFloor.draw(*shader);
     bedroomFloor.draw(*shader);
+    draw_player(*shader);
 }
 
 
 void exterminate() {
     kitchenFloorModel->exterminate();
     bedroomFloorModel->exterminate();
+    exterminate_player();
 }
