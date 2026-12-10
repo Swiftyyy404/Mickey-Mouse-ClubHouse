@@ -42,13 +42,16 @@ target_include_directories(${PROJECT_NAME} PRIVATE
 )
 target_link_libraries(${PROJECT_NAME} PRIVATE glfw OpenGL::GL glm::glm assimp::assimp)
 
-add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
-    COMMAND ${CMAKE_COMMAND} -E make_directory "$<TARGET_FILE_DIR:${PROJECT_NAME}>/models"
-    COMMAND ${CMAKE_COMMAND} -E copy_if_different
-        "${CMAKE_CURRENT_SOURCE_DIR}/models/cube.obj"
-        "$<TARGET_FILE_DIR:${PROJECT_NAME}>/models/cube.obj"
+add_custom_target(copy_runtime_assets
+    COMMAND ${CMAKE_COMMAND} -E copy_directory
+        "${CMAKE_CURRENT_SOURCE_DIR}/models"
+        "$<TARGET_FILE_DIR:${PROJECT_NAME}>/models"
+    COMMAND ${CMAKE_COMMAND} -E copy_directory
+        "${CMAKE_CURRENT_SOURCE_DIR}/render/shaders"
+        "$<TARGET_FILE_DIR:${PROJECT_NAME}>/render/shaders"
     VERBATIM
 )
+add_dependencies(${PROJECT_NAME} copy_runtime_assets)
 
 if(UNIX AND NOT APPLE)
     find_package(Threads REQUIRED)
