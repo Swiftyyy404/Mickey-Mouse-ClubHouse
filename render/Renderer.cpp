@@ -293,6 +293,56 @@ void render(float dt) {
 
     glm::vec3 size(ROOM_SIZE, 1.0f, ROOM_SIZE);
 
+    const glm::vec3 bedroomTableFit = getScale(bedroomTableMin, bedroomTableMax) * BEDROOM_TABLE_SIZE;
+    const float bedroomTableScale = std::min({bedroomTableFit.x, bedroomTableFit.y, bedroomTableFit.z});
+    glm::vec3 bedroomTableTranslate = getTranslate(bedroomTableMin, bedroomTableMax) * bedroomTableScale;
+    bedroomTableTranslate.y = -bedroomTableMin.y * bedroomTableScale;
+    const float tabletopY = BEDROOM_TABLE_POSITION.y + bedroomTableTranslate.y + bedroomTableTop * bedroomTableScale;
+
+    const glm::vec3 lampFit = getScale(bedroomLampMin, bedroomLampMax) * BEDROOM_LAMP_SIZE;
+    const float lampScale = std::min(lampFit.x, lampFit.z);
+    glm::vec3 lampTranslate = getTranslate(bedroomLampMin, bedroomLampMax) * lampScale;
+    lampTranslate.y = tabletopY - bedroomLampMin.y * lampScale;
+    const glm::vec3 lampPosition = BEDROOM_LAMP_POSITION + lampTranslate;
+
+    const float time = static_cast<float>(glfwGetTime());
+    const float pointPulse = 0.7f + 0.3f * std::sin(time * 1.4f);
+    const float lampPulse = 0.6f + 0.4f * std::sin(time * 2.1f);
+    shader->setVec3("viewPosition", glm::vec3(glm::inverse(view)[3]));
+    shader->setVec3("objectColor", glm::vec3(1.0f));
+
+    shader->setVec3("directionalLight.direction", glm::normalize(glm::vec3(-0.35f, -1.0f, -0.25f)));
+    shader->setVec3("directionalLight.ambient", glm::vec3(0.12f, 0.14f, 0.18f));
+    shader->setVec3("directionalLight.diffuse", glm::vec3(0.38f, 0.43f, 0.54f));
+    shader->setVec3("directionalLight.specular", glm::vec3(0.24f));
+
+    shader->setVec3("pointLight.position", glm::vec3(SCENE_HALF_SIZE, SCENE_HEIGHT - 30.0f, SCENE_HALF_SIZE) + room_offset());
+    shader->setVec3("pointLight.ambient", glm::vec3(0.035f, 0.025f, 0.018f) * pointPulse);
+    shader->setVec3("pointLight.diffuse", glm::vec3(1.0f, 0.76f, 0.52f) * pointPulse);
+    shader->setVec3("pointLight.specular", glm::vec3(0.8f, 0.65f, 0.45f) * pointPulse);
+    shader->setFloat("pointLight.constant", 1.0f);
+    shader->setFloat("pointLight.linear", 0.0010f);
+    shader->setFloat("pointLight.quadratic", 0.0000015f);
+
+    const glm::vec3 spotPosition = (current_room == Room::KITCHEN)
+        ? KITCHEN_TABLE_POSITION + glm::vec3(0.0f, SCENE_HEIGHT - 30.0f, 0.0f)          // hanging light over the kitchen table
+        : lampPosition + glm::vec3(0.0f, bedroomLampMax.y * lampScale * 0.8f, 0.0f);    // bedroom lamp
+    shader->setVec3("spotLight.position", spotPosition);
+    shader->setVec3("spotLight.direction", glm::vec3(0.0f, -1.0f, 0.0f));
+    shader->setVec3("spotLight.ambient", glm::vec3(0.018f, 0.012f, 0.006f) * lampPulse);
+    shader->setVec3("spotLight.diffuse", glm::vec3(1.0f, 0.68f, 0.34f) * lampPulse);
+    shader->setVec3("spotLight.specular", glm::vec3(0.9f, 0.65f, 0.36f) * lampPulse);
+    shader->setFloat("spotLight.constant", 1.0f);
+    shader->setFloat("spotLight.linear", 0.0015f);
+    shader->setFloat("spotLight.quadratic", 0.000003f);
+    shader->setFloat("spotLight.cutOff", std::cos(glm::radians(24.0f)));
+    shader->setFloat("spotLight.outerCutOff", std::cos(glm::radians(38.0f)));
+    shader->setVec3("doorwayCenter", glm::vec3(SCENE_HALF_SIZE, 0.0f, ROOM_SIZE));
+    shader->setFloat("doorwayHalfWidth", roomDoorwayHalfWidth);
+    shader->setFloat("doorwayHeight", roomDoorwayHeight);
+    shader->setFloat("doorwayDepth", roomDoorwayDepth);
+    shader->setFloat("roomHeight", SCENE_HEIGHT);
+
     glm::vec3 kitchenScale = getScale(kitchenFloorMin, kitchenFloorMax) * size;
     glm::vec3 kitchenTranslate = getTranslate(kitchenFloorMin, kitchenFloorMax) * kitchenScale;
     kitchenFloor.setScale(kitchenScale);
