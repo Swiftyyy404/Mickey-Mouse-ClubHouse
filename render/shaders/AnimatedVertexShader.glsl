@@ -17,8 +17,8 @@ const int MAX_BONE_INFLUENCE = 4;
 uniform mat4 finalBoneMatrices[MAX_BONES];
 uniform int boneCount;
 
-out vec3 FragPos;
-out vec3 Normal;
+out vec3 worldPosition;
+out vec3 worldNormal;
 out vec2 textureUV;
 uniform mat4 nodeTransform;
 
@@ -43,11 +43,11 @@ void main() {
 
     mat4 animatedModel = model * boneTransform;
 
-    vec4 worldPosition = animatedModel * vec4(pos, 1.0);
+    vec4 worldPosition4 = animatedModel * vec4(pos, 1.0);
 
-    FragPos = worldPosition.xyz;
-    Normal = normalize(transpose(inverse(mat3(animatedModel))) * n);
+    worldPosition = worldPosition4.xyz;
+    worldNormal = normalize(transpose(inverse(mat3(animatedModel))) * n);
     textureUV = texture;
 
-    gl_Position = projection * view * worldPosition;
+    gl_Position = projection * view * worldPosition4;
 }
