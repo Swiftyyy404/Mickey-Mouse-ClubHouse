@@ -30,13 +30,14 @@ inline void key_callback(GLFWwindow* window, int key, int, int action, int) {
             camera_view = (camera_view == CameraView::FIRST_PERSON)? CameraView::THIRD_PERSON : CameraView::FIRST_PERSON;
             break;
         case GLFW_KEY_E:
-            //TODO: DO THIS INTERACTION PART PART
+            //TODO: DO THIS INTERACTION PART
             break;
         case GLFW_KEY_Q:
             //TODO: DO THIS HORROR EFFECT PART
             break;
         case GLFW_KEY_R:
-            //TODO: DO SWITCH ROOMS PART
+            current_room = (current_room == Room::KITCHEN)? Room::BEDROOM : Room::KITCHEN;
+            position = glm::vec3(500.0f, 0.0f, 500.0f) + room_offset();
             break;
     }
 }
@@ -81,6 +82,4 @@ inline void transition(GLFWwindow* window, float dt) {
 
     if (glm::length(move) > 0.0f)
         position += move * SPEED * dt;
-
-    // TODO: boundaries - player must not leave the room (spec requirement)
 }
