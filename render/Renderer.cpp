@@ -7,7 +7,10 @@
 
 #include <glad/gl.h>
 #include <glm/gtc/matrix_transform.hpp>
+#define GLFW_INCLUDE_NONE
+#include <GLFW/glfw3.h>
 #include <algorithm>
+#include <cmath>
 
 namespace {
     constexpr auto getScale = [](glm::vec3 min, glm::vec3 max) {
@@ -54,10 +57,15 @@ namespace {
 
     constexpr glm::vec3 bedroomTvMin(-0.936947f, -0.295783f, -1.574701f);
     constexpr glm::vec3 bedroomTvMax(0.783448f, 1.351647f, 0.126943f);
+
+    constexpr float roomDoorwayHalfWidth = 115.0f;
+    constexpr float roomDoorwayHeight = 225.0f;
+    constexpr float roomDoorwayDepth = 14.0f;
 }
 
 Shader* shader;
 
+Model* emptyRoomModel;
 Model* kitchenFloorModel;
 Model* bedroomFloorModel;
 Model* kitchenStoveModel;
@@ -116,6 +124,7 @@ static glm::mat4 get_projection() {
 }
 
 void init_renderer() {
+    emptyRoomModel = new Model("EmptyRoom.obj");
     kitchenFloorModel = new Model("models/kitchen-floor/floor.obj");
     bedroomFloorModel = new Model("models/bedroom-floor/floor.obj");
     kitchenStoveModel = new Model("models/stove/stove.obj");
@@ -143,8 +152,57 @@ void render() {
 
     shader->setMat4("view", view);
     shader->setMat4("projection", projection);
+    shader->setBool("roomWalls", false);
+    shader->setBool("roomDoorway", false);
 
     glm::vec3 size(ROOM_SIZE, 1.0f, ROOM_SIZE);
+
+    const glm::vec3 bedroomTableFit = getScale(bedroomTableMin, bedroomTableMax) * BEDROOM_TABLE_SIZE;
+    const float bedroomTableScale = std::min({bedroomTableFit.x, bedroomTableFit.y, bedroomTableFit.z});
+    glm::vec3 bedroomTableTranslate = getTranslate(bedroomTableMin, bedroomTableMax) * bedroomTableScale;
+    bedroomTableTranslate.y = -bedroomTableMin.y * bedroomTableScale;
+    const float tabletopY = BEDROOM_TABLE_POSITION.y + bedroomTableTranslate.y + bedroomTableTop * bedroomTableScale;
+
+    const glm::vec3 lampFit = getScale(bedroomLampMin, bedroomLampMax) * BEDROOM_LAMP_SIZE;
+    const float lampScale = std::min(lampFit.x, lampFit.z);
+    glm::vec3 lampTranslate = getTranslate(bedroomLampMin, bedroomLampMax) * lampScale;
+    lampTranslate.y = tabletopY - bedroomLampMin.y * lampScale;
+    const glm::vec3 lampPosition = BEDROOM_LAMP_POSITION + lampTranslate;
+
+    const float time = static_cast<float>(glfwGetTime());
+    const float pointPulse = 0.96f + 0.04f * std::sin(time * 1.4f);
+    const float lampPulse = 0.94f + 0.06f * std::sin(time * 2.1f);
+    shader->setVec3("viewPosition", glm::vec3(glm::inverse(view)[3]));
+    shader->setVec3("objectColor", glm::vec3(1.0f));
+
+    shader->setVec3("directionalLight.direction", glm::normalize(glm::vec3(-0.35f, -1.0f, -0.25f)));
+    shader->setVec3("directionalLight.ambient", glm::vec3(0.12f, 0.14f, 0.18f));
+    shader->setVec3("directionalLight.diffuse", glm::vec3(0.38f, 0.43f, 0.54f));
+    shader->setVec3("directionalLight.specular", glm::vec3(0.24f));
+
+    shader->setVec3("pointLight.position", glm::vec3(SCENE_HALF_SIZE, SCENE_HEIGHT - 30.0f, ROOM_SIZE));
+    shader->setVec3("pointLight.ambient", glm::vec3(0.035f, 0.025f, 0.018f) * pointPulse);
+    shader->setVec3("pointLight.diffuse", glm::vec3(1.0f, 0.76f, 0.52f) * pointPulse);
+    shader->setVec3("pointLight.specular", glm::vec3(0.8f, 0.65f, 0.45f) * pointPulse);
+    shader->setFloat("pointLight.constant", 1.0f);
+    shader->setFloat("pointLight.linear", 0.0010f);
+    shader->setFloat("pointLight.quadratic", 0.0000015f);
+
+    shader->setVec3("spotLight.position", lampPosition + glm::vec3(0.0f, bedroomLampMax.y * lampScale * 0.8f, 0.0f));
+    shader->setVec3("spotLight.direction", glm::vec3(0.0f, -1.0f, 0.0f));
+    shader->setVec3("spotLight.ambient", glm::vec3(0.018f, 0.012f, 0.006f) * lampPulse);
+    shader->setVec3("spotLight.diffuse", glm::vec3(1.0f, 0.68f, 0.34f) * lampPulse);
+    shader->setVec3("spotLight.specular", glm::vec3(0.9f, 0.65f, 0.36f) * lampPulse);
+    shader->setFloat("spotLight.constant", 1.0f);
+    shader->setFloat("spotLight.linear", 0.0015f);
+    shader->setFloat("spotLight.quadratic", 0.000003f);
+    shader->setFloat("spotLight.cutOff", std::cos(glm::radians(24.0f)));
+    shader->setFloat("spotLight.outerCutOff", std::cos(glm::radians(38.0f)));
+    shader->setVec3("doorwayCenter", glm::vec3(SCENE_HALF_SIZE, 0.0f, ROOM_SIZE));
+    shader->setFloat("doorwayHalfWidth", roomDoorwayHalfWidth);
+    shader->setFloat("doorwayHeight", roomDoorwayHeight);
+    shader->setFloat("doorwayDepth", roomDoorwayDepth);
+    shader->setFloat("roomHeight", SCENE_HEIGHT);
 
     glm::vec3 kitchenScale = getScale(kitchenFloorMin, kitchenFloorMax) * size;
     glm::vec3 kitchenTranslate = getTranslate(kitchenFloorMin, kitchenFloorMax) * kitchenScale;
@@ -159,6 +217,22 @@ void render() {
     bedroomFloor.setRotation(glm::vec3(-90.0f, 0.0f, 0.0f));
     bedroomFloor.setPosition(bedroomTranslate + glm::vec3(ROOM_SIZE / 2.0f, 0, ROOM_SIZE * 1.5f));
     bedroomFloor.draw(*shader);
+
+    Object roomWalls(emptyRoomModel);
+    roomWalls.setScale(glm::vec3(ROOM_SIZE / 10.0f, SCENE_HEIGHT / 10.0f, ROOM_SIZE / 10.0f));
+    roomWalls.setRotation(glm::vec3(0.0f));
+    shader->setBool("roomWalls", true);
+    shader->setBool("roomDoorway", true);
+    shader->setVec3("objectColor", glm::vec3(0.72f, 0.62f, 0.49f));
+    roomWalls.setPosition(glm::vec3(SCENE_HALF_SIZE, 1.15f, SCENE_HALF_SIZE));
+    roomWalls.draw(*shader);
+
+    shader->setVec3("objectColor", glm::vec3(0.48f, 0.61f, 0.72f));
+    roomWalls.setPosition(glm::vec3(SCENE_HALF_SIZE, 1.15f, ROOM_SIZE * 1.5f));
+    roomWalls.draw(*shader);
+    shader->setBool("roomWalls", false);
+    shader->setBool("roomDoorway", false);
+    shader->setVec3("objectColor", glm::vec3(1.0f));
 
     Object kitchenStove(kitchenStoveModel);
     const glm::vec3 stoveFit = getScale(kitchenStoveMin, kitchenStoveMax) * KITCHEN_STOVE_SIZE;
@@ -201,21 +275,12 @@ void render() {
     kitchenChair.draw(*shader);
 
     Object bedroomTable(bedroomTableModel);
-    const glm::vec3 bedroomTableFit = getScale(bedroomTableMin, bedroomTableMax) * BEDROOM_TABLE_SIZE;
-    const float bedroomTableScale = std::min({bedroomTableFit.x, bedroomTableFit.y, bedroomTableFit.z});
-    glm::vec3 bedroomTableTranslate = getTranslate(bedroomTableMin, bedroomTableMax) * bedroomTableScale;
-    bedroomTableTranslate.y = -bedroomTableMin.y * bedroomTableScale;
     bedroomTable.setScale(glm::vec3(bedroomTableScale));
     bedroomTable.setRotation(glm::vec3(0.0f));
     bedroomTable.setPosition(BEDROOM_TABLE_POSITION + bedroomTableTranslate);
     bedroomTable.draw(*shader);
 
     Object bedroomLamp(bedroomLampModel);
-    const glm::vec3 lampFit = getScale(bedroomLampMin, bedroomLampMax) * BEDROOM_LAMP_SIZE;
-    const float lampScale = std::min(lampFit.x, lampFit.z);
-    const float tabletopY = BEDROOM_TABLE_POSITION.y + bedroomTableTranslate.y + bedroomTableTop * bedroomTableScale;
-    glm::vec3 lampTranslate = getTranslate(bedroomLampMin, bedroomLampMax) * lampScale;
-    lampTranslate.y = tabletopY - bedroomLampMin.y * lampScale;
     bedroomLamp.setScale(glm::vec3(lampScale));
     bedroomLamp.setRotation(glm::vec3(0.0f));
     bedroomLamp.setPosition(BEDROOM_LAMP_POSITION + lampTranslate);
@@ -245,6 +310,8 @@ void render() {
 
 
 void exterminate() {
+    emptyRoomModel->exterminate();
+    delete emptyRoomModel;
     kitchenFloorModel->exterminate();
     bedroomFloorModel->exterminate();
     kitchenStoveModel->exterminate();
