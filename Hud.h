@@ -10,18 +10,18 @@ inline void init_hud(GLFWwindow *window) {
     ImGui::GetIO().IniFilename = nullptr;
     ImGui::StyleColorsDark();
     ImGuiStyle& style = ImGui::GetStyle();
-    style.FontScaleMain    = 1.3f;
-    style.WindowRounding   = 8.0f;
-    style.FrameRounding    = 6.0f;
-    style.WindowPadding    = ImVec2(14, 12);
-    style.ItemSpacing      = ImVec2(8, 6);
-    style.FramePadding     = ImVec2(8, 5);
+    style.FontScaleMain = 1.3f;
+    style.WindowRounding = 8.0f;
+    style.FrameRounding = 6.0f;
+    style.WindowPadding = ImVec2(14, 12);
+    style.ItemSpacing = ImVec2(8, 6);
+    style.FramePadding = ImVec2(8, 5);
     style.WindowBorderSize = 0.0f;
-    style.Colors[ImGuiCol_WindowBg]      = ImVec4(0.05f, 0.05f, 0.07f, 0.75f);
-    style.Colors[ImGuiCol_Separator]     = ImVec4(0.6f, 0.1f, 0.1f, 0.6f);
-    style.Colors[ImGuiCol_Button]        = ImVec4(0.18f, 0.18f, 0.22f, 1.0f);
+    style.Colors[ImGuiCol_WindowBg] = ImVec4(0.05f, 0.05f, 0.07f, 0.75f);
+    style.Colors[ImGuiCol_Separator] = ImVec4(0.6f, 0.1f, 0.1f, 0.6f);
+    style.Colors[ImGuiCol_Button] = ImVec4(0.18f, 0.18f, 0.22f, 1.0f);
     style.Colors[ImGuiCol_ButtonHovered] = ImVec4(0.45f, 0.12f, 0.12f, 1.0f);
-    style.Colors[ImGuiCol_ButtonActive]  = ImVec4(0.7f, 0.15f, 0.15f, 1.0f);
+    style.Colors[ImGuiCol_ButtonActive] = ImVec4(0.7f, 0.15f, 0.15f, 1.0f);
     ImGui_ImplGlfw_InitForOpenGL(window, true);
     ImGui_ImplOpenGL3_Init("#version 330");
 }
@@ -83,8 +83,8 @@ inline void draw_hud() {
                 camera_view == CameraView::FIRST_PERSON? "First person" :
                 camera_view == CameraView::THIRD_PERSON? "Third person" :
                 camera_view == CameraView::TOP? "Top":
-                camera_view == CameraView::FRONT? "Front"
-                : "Side");
+                camera_view == CameraView::FRONT? "Front":
+                "Side");
 
     ImGui::End();
     ImGui::Render();
