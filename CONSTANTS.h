@@ -56,3 +56,6 @@
 #define BEDROOM_FAN_POSITION (glm::vec3(420.0f, 0.0f, 1500.0f))
 #define BEDROOM_CURTAINS_SIZE (glm::vec3(260.0f, 240.0f, 30.0f))
 #define BEDROOM_CURTAINS_POSITION (glm::vec3(500.0f, 40.0f, 1980.0f))
+
+#define BEDROOM_PHONE_SIZE (glm::vec3(22.0f, 22.0f, 22.0f))
+#define BEDROOM_PHONE_POSITION (glm::vec3(830.0f, 0.5f, 1255.0f))
