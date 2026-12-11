@@ -124,7 +124,7 @@ static glm::mat4 get_projection() {
 }
 
 void init_renderer() {
-    emptyRoomModel = new Model("EmptyRoom.obj");
+    emptyRoomModel = new Model("models/empty-room/EmptyRoom.obj");
     kitchenFloorModel = new Model("models/kitchen-floor/floor.obj");
     bedroomFloorModel = new Model("models/bedroom-floor/floor.obj");
     kitchenStoveModel = new Model("models/stove/stove.obj");

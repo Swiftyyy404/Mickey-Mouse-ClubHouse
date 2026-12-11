@@ -68,11 +68,11 @@ add_custom_target(copy_runtime_assets
         "${CMAKE_CURRENT_SOURCE_DIR}/models"
         "$<TARGET_FILE_DIR:${PROJECT_NAME}>/models"
     COMMAND ${CMAKE_COMMAND} -E copy_if_different
-        "${CMAKE_CURRENT_SOURCE_DIR}/EmptyRoom.obj"
-        "$<TARGET_FILE_DIR:${PROJECT_NAME}>/EmptyRoom.obj"
+        "${CMAKE_CURRENT_SOURCE_DIR}/models/empty-room/EmptyRoom.obj"
+        "$<TARGET_FILE_DIR:${PROJECT_NAME}>/models/empty-room/EmptyRoom.obj"
     COMMAND ${CMAKE_COMMAND} -E copy_if_different
-        "${CMAKE_CURRENT_SOURCE_DIR}/EmptyRoom.mtl"
-        "$<TARGET_FILE_DIR:${PROJECT_NAME}>/EmptyRoom.mtl"
+        "${CMAKE_CURRENT_SOURCE_DIR}/models/empty-room/EmptyRoom.mtl"
+        "$<TARGET_FILE_DIR:${PROJECT_NAME}>/models/empty-room/EmptyRoom.mtl"
     COMMAND ${CMAKE_COMMAND} -E copy_directory
         "${CMAKE_CURRENT_SOURCE_DIR}/render/shaders"
         "$<TARGET_FILE_DIR:${PROJECT_NAME}>/render/shaders"
