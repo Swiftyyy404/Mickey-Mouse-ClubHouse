@@ -82,4 +82,8 @@ inline void transition(GLFWwindow* window, float dt) {
 
     if (glm::length(move) > 0.0f)
         position += move * SPEED * dt;
+
+    glm::vec3 room = room_offset();
+    position.x = std::clamp(position.x, PLAYER_RADIUS, ROOM_SIZE - PLAYER_RADIUS);
+    position.z = std::clamp(position.z, room.z + PLAYER_RADIUS, room.z + ROOM_SIZE - PLAYER_RADIUS);
 }
