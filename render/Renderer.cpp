@@ -70,6 +70,8 @@ Shader* shader;
 Shader* animatedShader;
 AnimatedModel* ovenModel;
 AnimatedObject* oven;
+AnimatedModel* bedroomPhoneModel;
+AnimatedObject* bedroomPhone;
 AnimatedModel* trashCanModel;
 AnimatedObject* trashCan;
 AnimatedModel* fridgeModel;
@@ -195,6 +197,8 @@ void init_renderer() {
     placeAnimatedObject(*cabinet, *cabinetModel, KITCHEN_CABINET_SIZE, KITCHEN_CABINET_POSITION, 180.0f);
     cabinet->playAnimation(0, true);
     
+    bedroomPhoneModel = new AnimatedModel("models/iphone duo/apple_iphone_duo_fold_star_white_2026_animated.glb");
+    bedroomPhone = new AnimatedObject(bedroomPhoneModel);
     bedroomBookModel = new AnimatedModel("models/animated-book/book_animated_book__historical_book.glb");
     bedroomFanModel = new AnimatedModel("models/pedestal-fan/pedestal_fan.glb");
     bedroomCurtainsModel = new AnimatedModel("models/animated-curtains/source/curtains-animated-512.glb");
@@ -204,6 +208,9 @@ void init_renderer() {
     const glm::vec3 tableFit = getScale(bedroomTableMin, bedroomTableMax) * BEDROOM_TABLE_SIZE;
     const float tableScale = std::min({tableFit.x, tableFit.y, tableFit.z});
     const float tabletop = BEDROOM_TABLE_POSITION.y + (bedroomTableTop - bedroomTableMin.y) * tableScale;
+    placeAnimatedObject(*bedroomPhone, *bedroomPhoneModel, BEDROOM_PHONE_SIZE,
+        BEDROOM_PHONE_POSITION + glm::vec3(0.0f, tabletop, 0.0f));
+    bedroomPhone->playAnimation(0, true);
     placeAnimatedObject(*bedroomBook, *bedroomBookModel, BEDROOM_BOOK_SIZE,
         BEDROOM_BOOK_POSITION + glm::vec3(0.0f, tabletop, 0.0f));
     placeAnimatedObject(*bedroomFan, *bedroomFanModel, BEDROOM_FAN_SIZE, BEDROOM_FAN_POSITION);
@@ -393,6 +400,7 @@ void render(float dt) {
     animatedShader->setMat4("view", view);
     animatedShader->setMat4("projection", projection);
     oven->updateFrame(dt);
+    bedroomPhone->updateFrame(dt);
     trashCan->updateFrame(dt);
     fridge->updateFrame(dt);
     cabinet->updateFrame(dt);
@@ -400,6 +408,7 @@ void render(float dt) {
     bedroomFan->updateFrame(dt);
     bedroomCurtains->updateFrame(dt);
     oven->draw(*animatedShader);
+    bedroomPhone->draw(*animatedShader);
     trashCan->draw(*animatedShader);
     fridge->draw(*animatedShader);
     cabinet->draw(*animatedShader);
@@ -410,6 +419,9 @@ void render(float dt) {
 
 
 void exterminate() {
+    delete bedroomPhone;
+    bedroomPhoneModel->exterminate();
+    delete bedroomPhoneModel;
     emptyRoomModel->exterminate();
     delete emptyRoomModel;
     delete oven;
