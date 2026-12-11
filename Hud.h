@@ -86,6 +86,8 @@ inline void draw_hud() {
                 camera_view == CameraView::FRONT? "Front":
                 "Side");
 
+    ImGui::Text("Room: %s", current_room == Room::KITCHEN ? "Kitchen" : "Bedroom");
+
     ImGui::End();
     ImGui::Render();
     ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());

@@ -71,7 +71,7 @@ Model* bedroomTvModel;
 
 static glm::mat4 get_view() {
     const glm::vec3 up(0.0f, 1.0f, 0.0f);
-    const glm::vec3 center(SCENE_HALF_SIZE, SCENE_HEIGHT / 2.0f, SCENE_HALF_SIZE);
+    const glm::vec3 center = glm::vec3(SCENE_HALF_SIZE, SCENE_HEIGHT / 2.0f, SCENE_HALF_SIZE) + room_offset();
     const float far_away = SCENE_HALF_SIZE * 2.0f;
 
     glm::vec3 eye = position + glm::vec3(0.0f, EYE_HEIGHT, 0.0f);
@@ -90,7 +90,7 @@ static glm::mat4 get_view() {
         }
 
         case CameraView::TOP:
-            return glm::lookAt(glm::vec3(SCENE_HALF_SIZE, far_away, SCENE_HALF_SIZE), glm::vec3(SCENE_HALF_SIZE, 0.0f, SCENE_HALF_SIZE), glm::vec3(0.0f, 0.0f, -1.0f));
+            return glm::lookAt(glm::vec3(SCENE_HALF_SIZE, far_away, SCENE_HALF_SIZE) + room_offset(), glm::vec3(SCENE_HALF_SIZE, 0.0f, SCENE_HALF_SIZE) + room_offset(), glm::vec3(0.0f, 0.0f, -1.0f));
 
         case CameraView::FRONT:
             return glm::lookAt(center + glm::vec3(0.0f, 0.0f, far_away), center, up);
