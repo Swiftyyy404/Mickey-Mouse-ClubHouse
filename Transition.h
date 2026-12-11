@@ -30,7 +30,13 @@ inline void key_callback(GLFWwindow* window, int key, int, int action, int) {
             camera_view = (camera_view == CameraView::FIRST_PERSON)? CameraView::THIRD_PERSON : CameraView::FIRST_PERSON;
             break;
         case GLFW_KEY_E:
-            //TODO: DO THIS PART
+            //TODO: DO THIS INTERACTION PART PART
+            break;
+        case GLFW_KEY_Q:
+            //TODO: DO THIS HORROR EFFECT PART
+            break;
+        case GLFW_KEY_R:
+            //TODO: DO SWITCH ROOMS PART
             break;
     }
 }

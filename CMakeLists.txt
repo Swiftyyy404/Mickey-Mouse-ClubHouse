@@ -14,6 +14,18 @@ set(ASSIMP_IGNORE_GIT_HASH ON)
 set(ASSIMP_WARNINGS_AS_ERRORS OFF)
 add_subdirectory(external/assimp)
 
+set(IMGUI_DIR ${CMAKE_CURRENT_SOURCE_DIR}/external/imgui)
+add_library(imgui STATIC
+    ${IMGUI_DIR}/imgui.cpp
+    ${IMGUI_DIR}/imgui_draw.cpp
+    ${IMGUI_DIR}/imgui_tables.cpp
+    ${IMGUI_DIR}/imgui_widgets.cpp
+    ${IMGUI_DIR}/backends/imgui_impl_glfw.cpp
+    ${IMGUI_DIR}/backends/imgui_impl_opengl3.cpp
+)
+target_include_directories(imgui PUBLIC ${IMGUI_DIR} ${IMGUI_DIR}/backends)
+target_link_libraries(imgui PUBLIC glfw)
+
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
@@ -49,7 +61,7 @@ target_include_directories(${PROJECT_NAME} PRIVATE
     external/third_party
     "${STB_IMAGE_INCLUDE_DIR}"
 )
-target_link_libraries(${PROJECT_NAME} PRIVATE glfw OpenGL::GL glm::glm assimp::assimp)
+target_link_libraries(${PROJECT_NAME} PRIVATE glfw OpenGL::GL glm::glm assimp::assimp imgui)
 
 add_custom_target(copy_runtime_assets
     COMMAND ${CMAKE_COMMAND} -E copy_directory

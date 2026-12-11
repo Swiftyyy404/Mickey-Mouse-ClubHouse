@@ -2,6 +2,7 @@
 
 #define GLFW_INCLUDE_NONE
 #include "Transition.h"
+#include "Hud.h"
 
 #include "CONSTANTS.h"
 #include "render/Renderer.h"
@@ -76,6 +77,7 @@ int main(int argc, char** argv) {
         glfwTerminate();
         return 1;
     }
+    init_hud(window);
     glfwGetCursorPos(window, &prev_mouse_position.x, &prev_mouse_position.y);
     float prev = glfwGetTime();
 
@@ -89,10 +91,12 @@ int main(int argc, char** argv) {
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
         render();
         transition(window, dt);
+        draw_hud();
     
         glfwSwapBuffers(window);
     }
 
+    shutdown_hud();
     exterminate();
     glfwDestroyWindow(window);
     glfwTerminate();
