@@ -170,8 +170,8 @@ void render() {
     const glm::vec3 lampPosition = BEDROOM_LAMP_POSITION + lampTranslate;
 
     const float time = static_cast<float>(glfwGetTime());
-    const float pointPulse = 0.96f + 0.04f * std::sin(time * 1.4f);
-    const float lampPulse = 0.94f + 0.06f * std::sin(time * 2.1f);
+    const float pointPulse = 0.7f + 0.3f * std::sin(time * 1.4f);
+    const float lampPulse = 0.6f + 0.4f * std::sin(time * 2.1f);
     shader->setVec3("viewPosition", glm::vec3(glm::inverse(view)[3]));
     shader->setVec3("objectColor", glm::vec3(1.0f));
 
@@ -180,7 +180,7 @@ void render() {
     shader->setVec3("directionalLight.diffuse", glm::vec3(0.38f, 0.43f, 0.54f));
     shader->setVec3("directionalLight.specular", glm::vec3(0.24f));
 
-    shader->setVec3("pointLight.position", glm::vec3(SCENE_HALF_SIZE, SCENE_HEIGHT - 30.0f, ROOM_SIZE));
+    shader->setVec3("pointLight.position", glm::vec3(SCENE_HALF_SIZE, SCENE_HEIGHT - 30.0f, SCENE_HALF_SIZE) + room_offset());
     shader->setVec3("pointLight.ambient", glm::vec3(0.035f, 0.025f, 0.018f) * pointPulse);
     shader->setVec3("pointLight.diffuse", glm::vec3(1.0f, 0.76f, 0.52f) * pointPulse);
     shader->setVec3("pointLight.specular", glm::vec3(0.8f, 0.65f, 0.45f) * pointPulse);
@@ -188,7 +188,10 @@ void render() {
     shader->setFloat("pointLight.linear", 0.0010f);
     shader->setFloat("pointLight.quadratic", 0.0000015f);
 
-    shader->setVec3("spotLight.position", lampPosition + glm::vec3(0.0f, bedroomLampMax.y * lampScale * 0.8f, 0.0f));
+    const glm::vec3 spotPosition = (current_room == Room::KITCHEN)
+        ? KITCHEN_TABLE_POSITION + glm::vec3(0.0f, SCENE_HEIGHT - 30.0f, 0.0f)          // hanging light over the kitchen table
+        : lampPosition + glm::vec3(0.0f, bedroomLampMax.y * lampScale * 0.8f, 0.0f);    // bedroom lamp
+    shader->setVec3("spotLight.position", spotPosition);
     shader->setVec3("spotLight.direction", glm::vec3(0.0f, -1.0f, 0.0f));
     shader->setVec3("spotLight.ambient", glm::vec3(0.018f, 0.012f, 0.006f) * lampPulse);
     shader->setVec3("spotLight.diffuse", glm::vec3(1.0f, 0.68f, 0.34f) * lampPulse);
