@@ -8,7 +8,7 @@ void init_renderer();
 
 // iterate over all objects in the vector
 // render the objects
-void render(float dt = 0.0f);
+void render(float dt);
 
 // unloads the models in the objects array
 void exterminate();

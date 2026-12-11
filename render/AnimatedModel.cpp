@@ -1,4 +1,3 @@
-
 #include "render/AnimatedModel.h"
 #include "render/Model.h"
 
@@ -32,6 +31,7 @@ void AnimatedModel::loadModel(const std::string& path) {
     scene = importer.ReadFile(
         path,
         aiProcess_Triangulate |
+        aiProcess_FlipUVs |
         aiProcess_GenSmoothNormals |
         aiProcess_TransformUVCoords |
         aiProcess_LimitBoneWeights

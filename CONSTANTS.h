@@ -34,6 +34,9 @@
 #define KITCHEN_CHAIR_SIZE (glm::vec3(50.0f, 1.0f, 55.0f))
 #define KITCHEN_CHAIR_POSITION (glm::vec3(780.0f, 0.0f, 515.0f))
 
+#define KITCHEN_OVEN_SIZE (glm::vec3(85.0f, 1.0f, 85.0f))
+#define KITCHEN_OVEN_POSITION (glm::vec3(110.0f, 0.0f, 900.0f))
+
 #define BEDROOM_LAMP_SIZE (glm::vec3(18.0f, 1.0f, 18.0f))
 #define BEDROOM_LAMP_POSITION (glm::vec3(735.0f, 0.0f, 1255.0f))
 

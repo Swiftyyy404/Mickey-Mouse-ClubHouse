@@ -2,9 +2,9 @@
 #include "Model.h"
 #include "State.h"
 #include "render/Object.h"
+#include "render/AnimatedObject.h"
 #include "CONSTANTS.h"
 #include "Player.h"
-#include "AnimatedObject.h"
 
 #include <glad/gl.h>
 #include <glm/gtc/matrix_transform.hpp>
@@ -43,6 +43,9 @@ namespace {
     constexpr glm::vec3 kitchenChairMin(-0.239114f, 0.023896f, -0.279995f);
     constexpr glm::vec3 kitchenChairMax(0.250050f, 1.008020f, 0.202671f);
 
+    constexpr glm::vec3 kitchenOvenMin(-49.888858f, -104.448030f, 168.199637f);
+    constexpr glm::vec3 kitchenOvenMax(105.516028f, 283.193817f, 361.698433f);
+
     constexpr glm::vec3 bedroomLampMin(-9.056235f, -0.000001f, -9.056267f);
     constexpr glm::vec3 bedroomLampMax(9.056243f, 47.528657f, 9.056207f);
 
@@ -59,6 +62,8 @@ namespace {
 
 Shader* shader;
 Shader* animatedShader;
+AnimatedModel* ovenModel;
+AnimatedObject* oven;
 AnimatedModel* bedroomBookModel;
 AnimatedModel* bedroomFanModel;
 AnimatedModel* bedroomCurtainsModel;
@@ -144,6 +149,17 @@ void init_renderer() {
     bedroomTableModel = new Model("models/wooden-table/wooden-table.obj");
     bedroomBedFrameModel = new Model("models/bed-frame/frame.obj");
     bedroomTvModel = new Model("models/TV/tv.obj");
+
+    ovenModel = new AnimatedModel("models/oven/oven.glb");
+    oven = new AnimatedObject(ovenModel);
+    const glm::vec3 ovenFit = getScale(kitchenOvenMin, kitchenOvenMax) * KITCHEN_OVEN_SIZE;
+    const float ovenScale = std::min(ovenFit.x, ovenFit.z);
+    glm::vec3 ovenTranslate = getTranslate(kitchenOvenMin, kitchenOvenMax) * ovenScale;
+    ovenTranslate.y = -kitchenOvenMin.y * ovenScale;
+    oven->setPosition(KITCHEN_OVEN_POSITION + ovenTranslate);
+    oven->setRotation(glm::vec3(0.0f));
+    oven->setScale(glm::vec3(ovenScale));
+    oven->playAnimation(0, true);
     
     bedroomBookModel = new AnimatedModel("models/animated-book/book_animated_book__historical_book.glb");
     bedroomFanModel = new AnimatedModel("models/pedestal-fan/pedestal_fan.glb");
@@ -279,9 +295,11 @@ void render(float dt) {
     animatedShader->use();
     animatedShader->setMat4("view", view);
     animatedShader->setMat4("projection", projection);
+    oven->updateFrame(dt);
     bedroomBook->updateFrame(dt);
     bedroomFan->updateFrame(dt);
     bedroomCurtains->updateFrame(dt);
+    oven->draw(*animatedShader);
     bedroomBook->draw(*animatedShader);
     bedroomFan->draw(*animatedShader);
     bedroomCurtains->draw(*animatedShader);
@@ -289,6 +307,9 @@ void render(float dt) {
 
 
 void exterminate() {
+    delete oven;
+    ovenModel->exterminate();
+    delete ovenModel;
     delete bedroomBook;
     delete bedroomFan;
     delete bedroomCurtains;
