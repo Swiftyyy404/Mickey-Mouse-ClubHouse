@@ -37,6 +37,15 @@
 #define KITCHEN_OVEN_SIZE (glm::vec3(85.0f, 1.0f, 85.0f))
 #define KITCHEN_OVEN_POSITION (glm::vec3(110.0f, 0.0f, 900.0f))
 
+#define KITCHEN_TRASH_CAN_SIZE (glm::vec3(40.0f, 60.0f, 40.0f))
+#define KITCHEN_TRASH_CAN_POSITION (glm::vec3(125.0f, 0.0f, 335.0f))
+
+#define KITCHEN_FRIDGE_SIZE (glm::vec3(95.0f, 220.0f, 100.0f))
+#define KITCHEN_FRIDGE_POSITION (glm::vec3(110.0f, 0.0f, 235.0f))
+
+#define KITCHEN_CABINET_SIZE (glm::vec3(90.0f, 190.0f, 135.0f))
+#define KITCHEN_CABINET_POSITION (glm::vec3(880.0f, 0.0f, 760.0f))
+
 #define BEDROOM_LAMP_SIZE (glm::vec3(18.0f, 1.0f, 18.0f))
 #define BEDROOM_LAMP_POSITION (glm::vec3(735.0f, 0.0f, 1255.0f))
 

@@ -64,6 +64,12 @@ Shader* shader;
 Shader* animatedShader;
 AnimatedModel* ovenModel;
 AnimatedObject* oven;
+AnimatedModel* trashCanModel;
+AnimatedObject* trashCan;
+AnimatedModel* fridgeModel;
+AnimatedObject* fridge;
+AnimatedModel* cabinetModel;
+AnimatedObject* cabinet;
 AnimatedModel* bedroomBookModel;
 AnimatedModel* bedroomFanModel;
 AnimatedModel* bedroomCurtainsModel;
@@ -72,12 +78,17 @@ AnimatedObject* bedroomFan;
 AnimatedObject* bedroomCurtains;
 
 static void placeAnimatedObject(AnimatedObject& object, const AnimatedModel& model,
-    const glm::vec3& size, const glm::vec3& position) {
-    const glm::vec3 fit = getScale(model.getMin(), model.getMax()) * size;
+    const glm::vec3& size, const glm::vec3& position, float yaw = 0.0f) {
+    const glm::mat3 rotation(glm::rotate(glm::mat4(1.0f), glm::radians(yaw), glm::vec3(0, 1, 0)));
+    const glm::vec3 extent = model.getMax() - model.getMin();
+    const glm::vec3 rotatedExtent = glm::abs(rotation[0]) * extent.x
+        + glm::abs(rotation[1]) * extent.y + glm::abs(rotation[2]) * extent.z;
+    const glm::vec3 fit = getScale(glm::vec3(0.0f), rotatedExtent) * size;
     const float scale = std::min({fit.x, fit.y, fit.z});
-    glm::vec3 offset = getTranslate(model.getMin(), model.getMax()) * scale;
+    glm::vec3 offset = rotation * getTranslate(model.getMin(), model.getMax()) * scale;
     offset.y = -model.getMin().y * scale;
     object.setScale(glm::vec3(scale));
+    object.setRotation(glm::vec3(0.0f, yaw, 0.0f));
     object.setPosition(position + offset);
 }
 
@@ -160,6 +171,21 @@ void init_renderer() {
     oven->setRotation(glm::vec3(0.0f));
     oven->setScale(glm::vec3(ovenScale));
     oven->playAnimation(0, true);
+
+    trashCanModel = new AnimatedModel("models/trash-can/trash-can.glb");
+    trashCan = new AnimatedObject(trashCanModel);
+    placeAnimatedObject(*trashCan, *trashCanModel, KITCHEN_TRASH_CAN_SIZE, KITCHEN_TRASH_CAN_POSITION);
+    trashCan->playAnimation(0, true);
+
+    fridgeModel = new AnimatedModel("models/fridge/fridge.glb");
+    fridge = new AnimatedObject(fridgeModel);
+    placeAnimatedObject(*fridge, *fridgeModel, KITCHEN_FRIDGE_SIZE, KITCHEN_FRIDGE_POSITION, 90.0f);
+    fridge->playAnimation(0, true);
+
+    cabinetModel = new AnimatedModel("models/cabinet/cabinet.glb");
+    cabinet = new AnimatedObject(cabinetModel);
+    placeAnimatedObject(*cabinet, *cabinetModel, KITCHEN_CABINET_SIZE, KITCHEN_CABINET_POSITION, 180.0f);
+    cabinet->playAnimation(0, true);
     
     bedroomBookModel = new AnimatedModel("models/animated-book/book_animated_book__historical_book.glb");
     bedroomFanModel = new AnimatedModel("models/pedestal-fan/pedestal_fan.glb");
@@ -296,10 +322,16 @@ void render(float dt) {
     animatedShader->setMat4("view", view);
     animatedShader->setMat4("projection", projection);
     oven->updateFrame(dt);
+    trashCan->updateFrame(dt);
+    fridge->updateFrame(dt);
+    cabinet->updateFrame(dt);
     bedroomBook->updateFrame(dt);
     bedroomFan->updateFrame(dt);
     bedroomCurtains->updateFrame(dt);
     oven->draw(*animatedShader);
+    trashCan->draw(*animatedShader);
+    fridge->draw(*animatedShader);
+    cabinet->draw(*animatedShader);
     bedroomBook->draw(*animatedShader);
     bedroomFan->draw(*animatedShader);
     bedroomCurtains->draw(*animatedShader);
@@ -310,6 +342,15 @@ void exterminate() {
     delete oven;
     ovenModel->exterminate();
     delete ovenModel;
+    delete trashCan;
+    delete fridge;
+    delete cabinet;
+    trashCanModel->exterminate();
+    fridgeModel->exterminate();
+    cabinetModel->exterminate();
+    delete trashCanModel;
+    delete fridgeModel;
+    delete cabinetModel;
     delete bedroomBook;
     delete bedroomFan;
     delete bedroomCurtains;
