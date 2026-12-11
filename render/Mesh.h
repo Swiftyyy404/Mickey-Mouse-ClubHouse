@@ -11,6 +11,9 @@ struct Vertex {
     glm::vec3 pos;
     glm::vec3 n;
     glm::vec2 texture;
+
+    int boneIDs[4] = {-1, -1, -1, -1};
+    float weights[4] = {0.0f, 0.0f, 0.0f, 0.0f};
 };
 
 struct Texture {
