@@ -11,7 +11,8 @@
 
 static unsigned int TextureFromFile(
     const char* path,
-    const std::string& directory
+    const std::string& directory,
+    const aiTexture* embedded
 );
 
 Model::Model(const std::string& path) {
@@ -99,11 +100,13 @@ Mesh Model::processMesh(aiMesh *mesh, const aiScene *scene) {
     if (mesh->mMaterialIndex < scene->mNumMaterials) {
         aiMaterial* material = scene->mMaterials[mesh->mMaterialIndex];
 
-        std::vector<Texture> diffuseMaps = loadMaterialTextures(material, aiTextureType_DIFFUSE,"texture_diffuse");
+        aiTextureType colorType = material->GetTextureCount(aiTextureType_BASE_COLOR) > 0
+            ? aiTextureType_BASE_COLOR : aiTextureType_DIFFUSE;
+        std::vector<Texture> diffuseMaps = loadMaterialTextures(material, colorType,"texture_diffuse", directory, scene);
 
         textures.insert(textures.end(), diffuseMaps.begin(),diffuseMaps.end());
 
-        std::vector<Texture> specularMaps = loadMaterialTextures(material, aiTextureType_SPECULAR,"texture_specular");
+        std::vector<Texture> specularMaps = loadMaterialTextures(material, aiTextureType_SPECULAR,"texture_specular", directory, scene);
 
         textures.insert(textures.end(), specularMaps.begin(), specularMaps.end());
     }
@@ -111,7 +114,13 @@ Mesh Model::processMesh(aiMesh *mesh, const aiScene *scene) {
     return Mesh(vertices, indices, textures);
 }
 
-std::vector<Texture> Model::loadMaterialTextures(aiMaterial *mat, aiTextureType type,std::string typeName) {
+std::vector<Texture> Model::loadMaterialTextures(
+    aiMaterial *mat,
+    aiTextureType type,
+    std::string typeName,
+    const std::string& directory,
+    const aiScene* scene
+) {
     std::vector<Texture> textures;
 
     for (unsigned int i = 0; i < mat->GetTextureCount(type); i++) {
@@ -120,7 +129,7 @@ std::vector<Texture> Model::loadMaterialTextures(aiMaterial *mat, aiTextureType 
 
         Texture texture;
 
-        texture.id = TextureFromFile(str.C_Str(), directory);
+        texture.id = TextureFromFile(str.C_Str(), directory, scene->GetEmbeddedTexture(str.C_Str()));
         texture.type = typeName;
 
         if (texture.id != 0) {
@@ -131,12 +140,23 @@ std::vector<Texture> Model::loadMaterialTextures(aiMaterial *mat, aiTextureType 
     return textures;
 }
 
-static unsigned int TextureFromFile(const char* path, const std::string& directory) {
+static unsigned int TextureFromFile(const char* path, const std::string& directory, const aiTexture* embedded) {
     std::string filename = directory + "/" + path;
 
     int width, height, nrComponents;
 
-    unsigned char* data = stbi_load(filename.c_str(), &width, &height, &nrComponents, 0);
+    unsigned char* data;
+    if (!embedded) {
+        data = stbi_load(filename.c_str(), &width, &height, &nrComponents, 0);
+    } else if (embedded->mHeight == 0) {
+        data = stbi_load_from_memory(reinterpret_cast<const stbi_uc*>(embedded->pcData),
+                                     embedded->mWidth, &width, &height, &nrComponents, 0);
+    } else {
+        width = embedded->mWidth;
+        height = embedded->mHeight;
+        nrComponents = 4;
+        data = reinterpret_cast<unsigned char*>(embedded->pcData);
+    }
 
     if (!data) {
         std::cout << "Texture failed to load: " << filename << '\n';
@@ -159,6 +179,8 @@ static unsigned int TextureFromFile(const char* path, const std::string& directo
     glGetIntegerv(GL_UNPACK_ALIGNMENT, &previousAlignment);
     glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
 
+    GLenum sourceFormat = embedded && embedded->mHeight != 0 ? GL_BGRA : format;
+
     glTexImage2D(
         GL_TEXTURE_2D,
         0,
@@ -166,7 +188,7 @@ static unsigned int TextureFromFile(const char* path, const std::string& directo
         width,
         height,
         0,
-        format,
+        sourceFormat,
         GL_UNSIGNED_BYTE,
         data
     );
@@ -190,7 +212,9 @@ static unsigned int TextureFromFile(const char* path, const std::string& directo
         GL_LINEAR
     );
 
-    stbi_image_free(data);
+    if (!embedded || embedded->mHeight == 0) {
+        stbi_image_free(data);
+    }
 
     return textureID;
 }

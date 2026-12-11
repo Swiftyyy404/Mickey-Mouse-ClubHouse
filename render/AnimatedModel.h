@@ -18,7 +18,7 @@ class AnimatedModel {
 
     std::unordered_map<std::string, BoneInfo>& getBoneInfoMap();
     int& getBoneCount();
-    std::vector<Animation>& getAnimations() const;
+    const std::vector<Animation>& getAnimations() const;
 
     void exterminate();
 

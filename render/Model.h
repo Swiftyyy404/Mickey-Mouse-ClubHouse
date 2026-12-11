@@ -15,6 +15,8 @@ public:
     void exterminate();
 
 private:
+    friend class AnimatedModel;
+
     std::vector<Mesh> meshes;
     std::string directory;
 
@@ -24,9 +26,11 @@ private:
 
     Mesh processMesh(aiMesh *mesh, const aiScene *scene);
 
-    std::vector<Texture> loadMaterialTextures(
+    static std::vector<Texture> loadMaterialTextures(
         aiMaterial *mat,
         aiTextureType type,
-        std::string typeName
+        std::string typeName,
+        const std::string& directory,
+        const aiScene* scene
     );
 };

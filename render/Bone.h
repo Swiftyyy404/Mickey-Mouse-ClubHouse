@@ -27,26 +27,3 @@ class Bone {
 
     float getScaleFactor(float previousTime, float nextTime, float animationTime) const;
 };
-
-glm::mat4 Bone::interpolateRotation(float animationTime) const {
-    if (rotations.size() == 1) {
-        return glm::mat4_cast(
-            glm::normalize(rotations[0].rotation)
-        );
-    }
-
-    size_t i = getKeyIndex(rotations, animationTime);
-
-    const auto& a = rotations[i];
-    const auto& b = rotations[i + 1];
-
-    float factor = getScaleFactor(a.time, b.time, animationTime);
-
-    glm::quat rotation = glm::slerp(
-        a.rotation,
-        b.rotation,
-        factor
-    );
-
-    return glm::mat4_cast(glm::normalize(rotation));
-}

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "render/AnimatedModel.h"
+#include "render/Model.h"
 
 #include <assimp/Importer.hpp>
 #include <assimp/postprocess.h>
@@ -107,7 +108,9 @@ Mesh AnimatedModel::processMesh(aiMesh* mesh, const aiScene* scene) {
     }
 
     aiMaterial* material = scene->mMaterials[mesh->mMaterialIndex];
-    auto diffuseMaps = loadMaterialTextures(material, aiTextureType_DIFFUSE, "texture_diffuse");
+    aiTextureType colorType = material->GetTextureCount(aiTextureType_BASE_COLOR) > 0
+        ? aiTextureType_BASE_COLOR : aiTextureType_DIFFUSE;
+    auto diffuseMaps = Model::loadMaterialTextures(material, colorType, "texture_diffuse", directory, scene);
 
     textures.insert(
         textures.end(),
@@ -115,7 +118,7 @@ Mesh AnimatedModel::processMesh(aiMesh* mesh, const aiScene* scene) {
         diffuseMaps.end()
     );
 
-    auto specularMaps = loadMaterialTextures(material, aiTextureType_SPECULAR, "texture_specular");
+    auto specularMaps = Model::loadMaterialTextures(material, aiTextureType_SPECULAR, "texture_specular", directory, scene);
     textures.insert(
         textures.end(),
         specularMaps.begin(),
@@ -199,7 +202,7 @@ int& AnimatedModel::getBoneCount() {
     return boneCounter;
 }
 
-std::vector<Animation>& AnimatedModel::getAnimations() const {
+const std::vector<Animation>& AnimatedModel::getAnimations() const {
     return animations;
 }
 

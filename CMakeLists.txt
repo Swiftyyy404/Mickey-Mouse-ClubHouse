@@ -40,6 +40,11 @@ endif()
 
 add_executable(${PROJECT_NAME}
     ${sources}
+    render/AnimatedModel.cpp
+    render/AnimatedObject.cpp
+    render/Animation.cpp
+    render/Animator.cpp
+    render/Bone.cpp
     render/Mesh.cpp
     render/Model.cpp
     render/Renderer.cpp

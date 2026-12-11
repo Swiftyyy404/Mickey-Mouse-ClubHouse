@@ -1,36 +1,84 @@
-#pragma once
+#include "render/Animator.h"
 
-#include "render/Animation.h"
+#include <algorithm>
+#include <cmath>
 
-#include <vector>
+Animator::Animator(const Animation* animation) {
+    if (animation) {
+        playAnimation(animation);
+    }
+}
 
-class Animator {
-  public:
-    Animator(const Animation* animation = nullptr);
+void Animator::playAnimation(const Animation* animation, bool loop) {
+    currentAnimation = animation;
+    currentTime = 0.0f;
+    looping = loop;
+    playing = animation != nullptr;
+    finalBoneMatrices.clear();
 
-    void playAnimation(const Animation* animation, bool loop = false);
-    void stopAnimation();
+    if (currentAnimation) {
+        finalBoneMatrices.resize(currentAnimation->getBoneInfoMap().size(), glm::mat4(1.0f));
+        calculatePose();
+    }
+}
 
-    void updateFrame(float dt);
+void Animator::stopAnimation() {
+    playing = false;
+}
 
-    bool isPlaying() const;
+void Animator::updateFrame(float dt) {
+    if (!playing || !currentAnimation) {
+        return;
+    }
 
-    const std::vector<glm::mat4>& getFinalBoneMatrices() const;
+    currentTime += dt * currentAnimation->getTicksPerSecond();
+    const float duration = currentAnimation->getDuration();
 
-  private:
-    const Animation* currentAnimation = nullptr;
+    if (duration <= 0.0f) {
+        currentTime = 0.0f;
+        playing = false;
+    } else if (currentTime >= duration) {
+        if (looping) {
+            currentTime = std::fmod(currentTime, duration);
+        } else {
+            currentTime = duration;
+            playing = false;
+        }
+    }
 
-    float currentTime = 0.0f;
+    calculatePose();
+}
 
-    bool playing = false;
-    bool looping = false;
+bool Animator::isPlaying() const {
+    return playing;
+}
 
-    std::vector<glm::mat4> finalBoneMatrices;
+const std::vector<glm::mat4>& Animator::getFinalBoneMatrices() const {
+    return finalBoneMatrices;
+}
 
-    void calculatePose();
+void Animator::calculatePose() {
+    std::fill(finalBoneMatrices.begin(), finalBoneMatrices.end(), glm::mat4(1.0f));
+    calculateBoneTransform(currentAnimation->getRootNode(), glm::mat4(1.0f));
+}
 
-    void calculateBoneTransform(
-        const Node& node,
-        const glm::mat4& parentTransform
-    );
-};
+void Animator::calculateBoneTransform(const Node& node, const glm::mat4& parentTransform) {
+    glm::mat4 nodeTransform = node.transform;
+    const Bone* bone = currentAnimation->findBone(node.name);
+
+    if (bone) {
+        nodeTransform = bone->getLocalTransform(currentTime);
+    }
+
+    glm::mat4 globalTransform = parentTransform * nodeTransform;
+    const auto& boneInfoMap = currentAnimation->getBoneInfoMap();
+    auto boneInfo = boneInfoMap.find(node.name);
+
+    if (boneInfo != boneInfoMap.end()) {
+        finalBoneMatrices.at(boneInfo->second.id) = globalTransform * boneInfo->second.offset;
+    }
+
+    for (const Node& child : node.children) {
+        calculateBoneTransform(child, globalTransform);
+    }
+}
