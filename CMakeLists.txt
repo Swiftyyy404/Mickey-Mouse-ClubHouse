@@ -46,7 +46,6 @@ endif()
 
 add_executable(${PROJECT_NAME}
     ${sources}
-    external/glad/src/glad.c
     render/Mesh.cpp
     render/Model.cpp
     render/Renderer.cpp

@@ -15,13 +15,6 @@ Run:
 .\build\MickyMouseClubHouse.exe
 ```
 
-The build requires the `stb_image.h` header. CMake searches standard include paths and an `stb` subdirectory; on MSYS2 UCRT64, install it with:
-
-```powershell
-& C:\msys64\usr\bin\pacman.exe -S mingw-w64-ucrt-x86_64-stb
-```
-
-
 Project distribution: (Deadline thursday 8:30 pm)
 Kitchen Models (8 models, of which 4 are interactive -- do the interaction animations, the jump scare): Mohamed Wissam
 
