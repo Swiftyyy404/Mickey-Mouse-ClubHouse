@@ -1,8 +1,8 @@
 #pragma once
 
-#include "render/Mesh.h"
-#include "render/AnimationTypes.h"
-#include "render/Animation.h"
+#include "utils/Mesh.h"
+#include "utils/AnimationTypes.h"
+#include "utils/Animation.h"
 
 #include <assimp/scene.h>
 #include <assimp/Importer.hpp>

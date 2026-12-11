@@ -1,6 +1,6 @@
 #pragma once
 
-#include "render/AnimationTypes.h"
+#include "AnimationTypes.h"
 
 #include <assimp/scene.h>
 

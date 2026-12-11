@@ -1,7 +1,7 @@
 #pragma once
 
 #include "render/AnimatedModel.h"
-#include "render/Animator.h"
+#include "utils/Animator.h"
 
 class AnimatedObject {
   public:

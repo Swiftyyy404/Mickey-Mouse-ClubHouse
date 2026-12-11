@@ -2,7 +2,7 @@
 
 #include <glm/glm.hpp>
 
-#include <render/Shader.h>
+#include "Shader.h"
 
 #include <string>
 #include <vector>

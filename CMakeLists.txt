@@ -42,13 +42,15 @@ add_executable(${PROJECT_NAME}
     ${sources}
     render/AnimatedModel.cpp
     render/AnimatedObject.cpp
-    render/Animation.cpp
-    render/Animator.cpp
-    render/Bone.cpp
-    render/Mesh.cpp
+    render/utils/Animation.cpp
+    render/utils/Animator.cpp
+    render/utils/Bone.cpp
+    render/utils/Mesh.cpp
     render/Model.cpp
     render/Renderer.cpp
-    render/Shader.cpp
+    render/KitchenRenderer.cpp
+    render/BedroomRenderer.cpp
+    render/utils/Shader.cpp
     render/Object.cpp
     render/Player.cpp
 )

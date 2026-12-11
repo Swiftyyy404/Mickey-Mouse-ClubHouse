@@ -1,6 +1,6 @@
 #pragma once
 
-#include "render/Animation.h"
+#include "Animation.h"
 
 #include <vector>
 #include <unordered_map>

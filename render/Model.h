@@ -1,7 +1,7 @@
 #pragma once
 
-#include "Mesh.h"
-#include "Shader.h"
+#include "utils/Mesh.h"
+#include "utils/Shader.h"
 
 #include <string>
 #include <vector>

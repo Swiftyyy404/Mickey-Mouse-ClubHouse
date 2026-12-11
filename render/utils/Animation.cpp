@@ -1,4 +1,4 @@
-#include "render/Animation.h"
+#include "Animation.h"
 #include "render/AnimatedModel.h"
 
 #include <stdexcept>

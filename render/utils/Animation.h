@@ -1,7 +1,7 @@
 #pragma once
 
-#include "render/AnimationTypes.h"
-#include "render/Bone.h"
+#include "AnimationTypes.h"
+#include "Bone.h"
 
 #include <assimp/scene.h>
 

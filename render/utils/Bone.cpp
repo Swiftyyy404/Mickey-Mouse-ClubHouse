@@ -1,4 +1,4 @@
-#include "render/Bone.h"
+#include "Bone.h"
 
 #include <glm/gtc/matrix_transform.hpp>
 

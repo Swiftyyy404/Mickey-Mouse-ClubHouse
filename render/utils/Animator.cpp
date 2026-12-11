@@ -1,4 +1,4 @@
-#include "render/Animator.h"
+#include "Animator.h"
 
 #include <algorithm>
 #include <cmath>
