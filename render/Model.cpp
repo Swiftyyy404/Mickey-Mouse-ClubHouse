@@ -19,6 +19,30 @@ Model::Model(const std::string& path) {
     loadModel(path);
 }
 
+glm::vec3 Model::getMin() const {
+    return minimum.x <= maximum.x ? minimum : glm::vec3(0.0f);
+}
+
+glm::vec3 Model::getMax() const {
+    return minimum.x <= maximum.x ? maximum : glm::vec3(0.0f);
+}
+
+std::pair<glm::vec3, glm::vec3> Model::getBoundsAtMaxZ() const {
+    glm::vec3 surfaceMin = getMax();
+    glm::vec3 surfaceMax = getMin();
+
+    for (const Mesh& mesh : meshes) {
+        for (const Vertex& vertex : mesh.vertices) {
+            if (vertex.pos.z == maximum.z) {
+                surfaceMin = glm::min(surfaceMin, vertex.pos);
+                surfaceMax = glm::max(surfaceMax, vertex.pos);
+            }
+        }
+    }
+
+    return {surfaceMin, surfaceMax};
+}
+
 void Model::draw(Shader &shader) {
     for (unsigned int i = 0; i < meshes.size(); i++) {
         meshes[i].draw(shader);
@@ -66,6 +90,8 @@ Mesh Model::processMesh(aiMesh *mesh, const aiScene *scene) {
             mesh->mVertices[i].y,
             mesh->mVertices[i].z
         );
+        minimum = glm::min(minimum, vertex.pos);
+        maximum = glm::max(maximum, vertex.pos);
 
         vertex.n = glm::vec3(0.0f);
 
@@ -224,4 +250,6 @@ void Model::exterminate() {
         mesh.exterminate();
     }
     meshes.clear();
+    minimum = glm::vec3(std::numeric_limits<float>::max());
+    maximum = glm::vec3(std::numeric_limits<float>::lowest());
 }
