@@ -3,6 +3,7 @@
 #include "render/Animation.h"
 
 #include <vector>
+#include <unordered_map>
 
 class Animator {
   public:
@@ -14,6 +15,8 @@ class Animator {
     void updateFrame(float dt);
 
     bool isPlaying() const;
+    float getTime() const { return currentTime; }
+    const std::unordered_map<std::string, glm::mat4>& getNodeTransforms() const { return nodeTransforms; }
 
     const std::vector<glm::mat4>& getFinalBoneMatrices() const;
 
@@ -26,6 +29,7 @@ class Animator {
     bool looping = false;
 
     std::vector<glm::mat4> finalBoneMatrices;
+    std::unordered_map<std::string, glm::mat4> nodeTransforms;
 
     void calculatePose();
 

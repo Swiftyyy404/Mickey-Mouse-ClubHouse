@@ -4,6 +4,7 @@
 #include "render/Object.h"
 #include "CONSTANTS.h"
 #include "Player.h"
+#include "AnimatedObject.h"
 
 #include <glad/gl.h>
 #include <glm/gtc/matrix_transform.hpp>
@@ -57,6 +58,23 @@ namespace {
 }
 
 Shader* shader;
+Shader* animatedShader;
+AnimatedModel* bedroomBookModel;
+AnimatedModel* bedroomFanModel;
+AnimatedModel* bedroomCurtainsModel;
+AnimatedObject* bedroomBook;
+AnimatedObject* bedroomFan;
+AnimatedObject* bedroomCurtains;
+
+static void placeAnimatedObject(AnimatedObject& object, const AnimatedModel& model,
+    const glm::vec3& size, const glm::vec3& position) {
+    const glm::vec3 fit = getScale(model.getMin(), model.getMax()) * size;
+    const float scale = std::min({fit.x, fit.y, fit.z});
+    glm::vec3 offset = getTranslate(model.getMin(), model.getMax()) * scale;
+    offset.y = -model.getMin().y * scale;
+    object.setScale(glm::vec3(scale));
+    object.setPosition(position + offset);
+}
 
 Model* kitchenFloorModel;
 Model* bedroomFloorModel;
@@ -127,12 +145,29 @@ void init_renderer() {
     bedroomBedFrameModel = new Model("models/bed-frame/frame.obj");
     bedroomTvModel = new Model("models/TV/tv.obj");
     
+    bedroomBookModel = new AnimatedModel("models/animated-book/book_animated_book__historical_book.glb");
+    bedroomFanModel = new AnimatedModel("models/pedestal-fan/pedestal_fan.glb");
+    bedroomCurtainsModel = new AnimatedModel("models/animated-curtains/source/curtains-animated-512.glb");
+    bedroomBook = new AnimatedObject(bedroomBookModel);
+    bedroomFan = new AnimatedObject(bedroomFanModel);
+    bedroomCurtains = new AnimatedObject(bedroomCurtainsModel);
+    const glm::vec3 tableFit = getScale(bedroomTableMin, bedroomTableMax) * BEDROOM_TABLE_SIZE;
+    const float tableScale = std::min({tableFit.x, tableFit.y, tableFit.z});
+    const float tabletop = BEDROOM_TABLE_POSITION.y + (bedroomTableTop - bedroomTableMin.y) * tableScale;
+    placeAnimatedObject(*bedroomBook, *bedroomBookModel, BEDROOM_BOOK_SIZE,
+        BEDROOM_BOOK_POSITION + glm::vec3(0.0f, tabletop, 0.0f));
+    placeAnimatedObject(*bedroomFan, *bedroomFanModel, BEDROOM_FAN_SIZE, BEDROOM_FAN_POSITION);
+    placeAnimatedObject(*bedroomCurtains, *bedroomCurtainsModel, BEDROOM_CURTAINS_SIZE, BEDROOM_CURTAINS_POSITION);
+    bedroomBook->playAnimation(0, true);
+    bedroomFan->playAnimation(0, true);
+    bedroomCurtains->playAnimation(1, true);
+    animatedShader = new Shader("render/shaders/AnimatedVertexShader.glsl", "render/shaders/FragSheder.glsl");
     init_player();
 
     shader = new Shader("render/shaders/VertexShader.glsl", "render/shaders/FragSheder.glsl");
 }
 
-void render() {
+void render(float dt) {
     Object kitchenFloor(kitchenFloorModel);
     Object bedroomFloor(bedroomFloorModel);
 
@@ -241,10 +276,32 @@ void render() {
     bedroomTv.setPosition(BEDROOM_TV_POSITION + tvTranslate);
     bedroomTv.draw(*shader);
     draw_player(*shader);
+    animatedShader->use();
+    animatedShader->setMat4("view", view);
+    animatedShader->setMat4("projection", projection);
+    bedroomBook->updateFrame(dt);
+    bedroomFan->updateFrame(dt);
+    bedroomCurtains->updateFrame(dt);
+    bedroomBook->draw(*animatedShader);
+    bedroomFan->draw(*animatedShader);
+    bedroomCurtains->draw(*animatedShader);
 }
 
 
 void exterminate() {
+    delete bedroomBook;
+    delete bedroomFan;
+    delete bedroomCurtains;
+    bedroomBookModel->exterminate();
+    bedroomFanModel->exterminate();
+    bedroomCurtainsModel->exterminate();
+    delete bedroomBookModel;
+    delete bedroomFanModel;
+    delete bedroomCurtainsModel;
+    animatedShader->exterminate();
+    delete animatedShader;
+    shader->exterminate();
+    delete shader;
     kitchenFloorModel->exterminate();
     bedroomFloorModel->exterminate();
     kitchenStoveModel->exterminate();
@@ -255,6 +312,8 @@ void exterminate() {
     bedroomTableModel->exterminate();
     bedroomBedFrameModel->exterminate();
     bedroomTvModel->exterminate();
+    delete kitchenFloorModel;
+    delete bedroomFloorModel;
     delete kitchenStoveModel;
     delete kitchenCounterModel;
     delete kitchenTableModel;

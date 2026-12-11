@@ -51,7 +51,6 @@ void Animation::readMissingBones(
     AnimatedModel& model
 ) {
     auto& modelBoneInfoMap = model.getBoneInfoMap();
-    int& boneCounter = model.getBoneCount();
 
     bones.reserve(animation->mNumChannels);
 
@@ -60,18 +59,9 @@ void Animation::readMissingBones(
 
         std::string boneName = channel->mNodeName.C_Str();
 
-        if (modelBoneInfoMap.find(boneName) == modelBoneInfoMap.end()) {
-            BoneInfo info;
-
-            info.id = boneCounter++;
-            info.offset = glm::mat4(1.0f);
-
-            modelBoneInfoMap[boneName] = info;
-        }
-
         bones.emplace_back(
             boneName,
-            modelBoneInfoMap.at(boneName).id,
+            modelBoneInfoMap.count(boneName) ? modelBoneInfoMap.at(boneName).id : -1,
             channel
         );
     }

@@ -60,6 +60,7 @@ void Mesh::draw(Shader &shader) {
         glBindTexture(GL_TEXTURE_2D, textures[i].id);
     }
     shader.setBool("hasDiffuseTexture", diffuseNr > 1);
+    shader.setVec4("baseColor", baseColor);
     glActiveTexture(GL_TEXTURE0);
 
     glBindVertexArray(VAO);
@@ -75,4 +76,9 @@ void Mesh::exterminate() {
     for (auto& texture : textures) {
         glDeleteTextures(1, &texture.id);
     }
+}
+
+void Mesh::updateVertices() {
+    glBindBuffer(GL_ARRAY_BUFFER, VBO);
+    glBufferSubData(GL_ARRAY_BUFFER, 0, vertices.size() * sizeof(Vertex), vertices.data());
 }

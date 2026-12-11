@@ -1,4 +1,3 @@
-#pragma once
 
 #include "render/AnimatedModel.h"
 #include "render/Model.h"
@@ -9,6 +8,7 @@
 
 #include <stdexcept>
 #include <iostream>
+#include <algorithm>
 
 namespace {
     glm::mat4 convertMatrix(const aiMatrix4x4& m) {
@@ -26,14 +26,14 @@ AnimatedModel::AnimatedModel(const std::string& path) {
 }
 
 void AnimatedModel::loadModel(const std::string& path) {
-    Assimp::Importer importer;
 
     importer.SetPropertyInteger(AI_CONFIG_PP_LBW_MAX_WEIGHTS, 4);
 
-    const aiScene* scene = importer.ReadFile(
+    scene = importer.ReadFile(
         path,
         aiProcess_Triangulate |
         aiProcess_GenSmoothNormals |
+        aiProcess_TransformUVCoords |
         aiProcess_LimitBoneWeights
     );
 
@@ -52,14 +52,22 @@ void AnimatedModel::loadModel(const std::string& path) {
     loadAnimations(scene);
 }
 
-void AnimatedModel::processNode(aiNode* node, const aiScene* scene) {
+void AnimatedModel::processNode(aiNode* node, const aiScene* scene, const glm::mat4& parent) {
+    const glm::mat4 transform = parent * convertMatrix(node->mTransformation);
     for (unsigned int i = 0; i < node->mNumMeshes; i++) {
         aiMesh* mesh = scene->mMeshes[node->mMeshes[i]];
         meshes.push_back(processMesh(mesh, scene));
+        meshNodes.emplace_back(node->mName.C_Str());
+        sourceMeshes.push_back(mesh);
+        for (const Vertex& vertex : meshes.back().vertices) {
+            const glm::vec3 point(transform * glm::vec4(vertex.pos, 1.0f));
+            minimum = glm::min(minimum, point);
+            maximum = glm::max(maximum, point);
+        }
     }
 
     for (unsigned int i = 0; i < node->mNumChildren; i++) {
-        processNode(node->mChildren[i], scene);
+        processNode(node->mChildren[i], scene, transform);
     }
 }
 
@@ -126,7 +134,12 @@ Mesh AnimatedModel::processMesh(aiMesh* mesh, const aiScene* scene) {
     );
 
     extractBoneWeights(vertices, mesh);
-    return Mesh(vertices, indices, textures);
+    Mesh result(vertices, indices, textures);
+    aiColor4D color(1.0f);
+    if (material->Get(AI_MATKEY_BASE_COLOR, color) != AI_SUCCESS)
+        material->Get(AI_MATKEY_COLOR_DIFFUSE, color);
+    result.baseColor = glm::vec4(color.r, color.g, color.b, color.a);
+    return result;
 }
 
 void AnimatedModel::setVertexBoneData(Vertex& vertex, int boneID, float weight) {
@@ -209,5 +222,47 @@ const std::vector<Animation>& AnimatedModel::getAnimations() const {
 void AnimatedModel::exterminate() {
     for (Mesh& mesh : meshes) {
         mesh.exterminate();
+    }
+}
+
+void AnimatedModel::draw(Shader& shader,
+    const std::unordered_map<std::string, glm::mat4>& transforms, int clip, float time) {
+    const aiAnimation* animation = scene->mAnimations[clip];
+    for (size_t i = 0; i < meshes.size(); ++i) {
+        Mesh& mesh = meshes[i];
+        const aiMesh* source = sourceMeshes[i];
+        shader.setMat4("nodeTransform", transforms.at(meshNodes[i]));
+        for (unsigned int c = 0; c < animation->mNumMorphMeshChannels; ++c) {
+            const aiMeshMorphAnim* channel = animation->mMorphMeshChannels[c];
+            if (channel->mName.C_Str() != meshNodes[i] && channel->mName != source->mName)
+                continue;
+            if (channel->mNumKeys == 0) continue;
+            unsigned int k = 0;
+            while (k + 1 < channel->mNumKeys && channel->mKeys[k + 1].mTime <= time) ++k;
+            const aiMeshMorphKey& a = channel->mKeys[k];
+            const aiMeshMorphKey& b = channel->mKeys[std::min(k + 1, channel->mNumKeys - 1)];
+            const float factor = b.mTime > a.mTime
+                ? std::clamp(float((time - a.mTime) / (b.mTime - a.mTime)), 0.0f, 1.0f) : 0.0f;
+            for (unsigned int v = 0; v < source->mNumVertices; ++v) {
+                const auto& p = source->mVertices[v];
+                glm::vec3 position(p.x, p.y, p.z);
+                for (unsigned int t = 0; t < a.mNumValuesAndWeights; ++t) {
+                    const unsigned int target = a.mValues[t];
+                    if (target >= source->mNumAnimMeshes) continue;
+                    double nextWeight = 0.0;
+                    for (unsigned int j = 0; j < b.mNumValuesAndWeights; ++j)
+                        if (b.mValues[j] == target) nextWeight = b.mWeights[j];
+                    const float weight = float(a.mWeights[t] * (1.0f - factor) + nextWeight * factor);
+                    const aiAnimMesh* morph = source->mAnimMeshes[target];
+                    if (morph->mVertices) {
+                        const auto& q = morph->mVertices[v];
+                        position += weight * glm::vec3(q.x - p.x, q.y - p.y, q.z - p.z);
+                    }
+                }
+                mesh.vertices[v].pos = position;
+            }
+            mesh.updateVertices();
+        }
+        mesh.draw(shader);
     }
 }

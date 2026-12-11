@@ -39,6 +39,7 @@ void AnimatedObject::playAnimation(int index, bool loop) {
     const auto& animations = model->getAnimations();
 
     animator.playAnimation(&animations.at(index), loop);
+    clip = index;
 }
 
 void AnimatedObject::stopAnimation() {
@@ -79,5 +80,5 @@ void AnimatedObject::draw(Shader& shader) {
         );
     }
 
-    model->draw(shader);
+    model->draw(shader, animator.getNodeTransforms(), clip, animator.getTime());
 }

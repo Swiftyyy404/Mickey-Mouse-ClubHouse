@@ -29,6 +29,8 @@ class Mesh {
 
         Mesh(std::vector<Vertex> vertices, std::vector<unsigned int> indices, std::vector<Texture> textures);
         void draw(Shader &shader);
+        void updateVertices();
+        glm::vec4 baseColor{0.25f, 0.65f, 0.95f, 1.0f};
         void exterminate();
     private:
         unsigned int VAO, VBO, EBO;

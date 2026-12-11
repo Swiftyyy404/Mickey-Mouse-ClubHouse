@@ -19,7 +19,8 @@ uniform int boneCount;
 
 out vec3 FragPos;
 out vec3 Normal;
-out vec2 TexCoords;
+out vec2 textureUV;
+uniform mat4 nodeTransform;
 
 void main() {
     mat4 boneTransform = mat4(0.0);
@@ -38,7 +39,7 @@ void main() {
     if (totalWeight > 0.0)
         boneTransform /= totalWeight;
     else
-        boneTransform = mat4(1.0);
+        boneTransform = nodeTransform;
 
     mat4 animatedModel = model * boneTransform;
 
@@ -46,7 +47,7 @@ void main() {
 
     FragPos = worldPosition.xyz;
     Normal = normalize(transpose(inverse(mat3(animatedModel))) * n);
-    TexCoords = texture;
+    textureUV = texture;
 
     gl_Position = projection * view * worldPosition;
 }

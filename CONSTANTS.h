@@ -46,3 +46,10 @@
 #define BEDROOM_TV_SIZE (glm::vec3(84.70f, 1.0f, 83.78f))
 #define BEDROOM_TV_POSITION (glm::vec3(580.0f, 0.0f, 1650.0f))
 
+
+#define BEDROOM_BOOK_SIZE (glm::vec3(35.0f, 35.0f, 30.0f))
+#define BEDROOM_BOOK_POSITION (glm::vec3(790.0f, 0.5f, 1255.0f))
+#define BEDROOM_FAN_SIZE (glm::vec3(65.0f, 150.0f, 65.0f))
+#define BEDROOM_FAN_POSITION (glm::vec3(420.0f, 0.0f, 1500.0f))
+#define BEDROOM_CURTAINS_SIZE (glm::vec3(260.0f, 240.0f, 30.0f))
+#define BEDROOM_CURTAINS_POSITION (glm::vec3(500.0f, 40.0f, 1980.0f))

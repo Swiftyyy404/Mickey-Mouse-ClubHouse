@@ -21,6 +21,7 @@ class AnimatedObject {
   private:
     AnimatedModel* model;
     Animator animator;
+    int clip = 0;
 
     glm::vec3 pos{0.0f};
     glm::vec3 rotation{0.0f};

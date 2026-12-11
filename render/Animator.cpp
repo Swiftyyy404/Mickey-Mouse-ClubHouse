@@ -71,6 +71,7 @@ void Animator::calculateBoneTransform(const Node& node, const glm::mat4& parentT
     }
 
     glm::mat4 globalTransform = parentTransform * nodeTransform;
+    nodeTransforms[node.name] = globalTransform;
     const auto& boneInfoMap = currentAnimation->getBoneInfoMap();
     auto boneInfo = boneInfoMap.find(node.name);
 
