@@ -12,6 +12,9 @@ inline glm::dvec2 cur_mouse_position{0.0};
 
 
 inline void handle_interaction() {
+    if (horror_mode)
+        return;
+
     const glm::vec3 eye = position + glm::vec3(0.0f, EYE_HEIGHT, 0.0f);
     const float roomStartZ = room_offset().z;
     const float minFacing = std::cos(glm::radians(static_cast<float>(INTERACTION_ANGLE)));
