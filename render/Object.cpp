@@ -1,6 +1,4 @@
 #include "Object.h"
-#include "utils/Bounds.h"
-
 #include <glm/gtc/matrix_transform.hpp>
 
 Object::Object(Model* model) {
@@ -17,14 +15,6 @@ void Object::setRotation(glm::vec3 _rotation) {
 
 void Object::setScale(glm::vec3 _scale) {
     scale = _scale;
-}
-
-glm::vec3 Object::getMin() const {
-    return transformBounds(model->getMin(), model->getMax(), getTransform()).first;
-}
-
-glm::vec3 Object::getMax() const {
-    return transformBounds(model->getMin(), model->getMax(), getTransform()).second;
 }
 
 glm::mat4 Object::getTransform() const {

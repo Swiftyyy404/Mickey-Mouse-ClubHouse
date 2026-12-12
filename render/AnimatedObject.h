@@ -5,12 +5,14 @@
 
 class AnimatedObject {
   public:
-    AnimatedObject(AnimatedModel* model);
+    AnimatedObject(AnimatedModel* model, int interactionClip = 0);
 
     void setPosition(glm::vec3 _pos);
     void setRotation(glm::vec3 _rotation);
     void setScale(glm::vec3 _scale);
 
+    glm::vec3 getCenter() const;
+    void playInteractionAnimation();
     void playAnimation(int index, bool loop = false);
     void stopAnimation();
     bool isPlaying() const;
@@ -19,7 +21,10 @@ class AnimatedObject {
     void draw(Shader& shader);
 
   private:
+    glm::mat4 getTransform() const;
+
     AnimatedModel* model;
+    int interactionClip;
     Animator animator;
     int clip = 0;
 
