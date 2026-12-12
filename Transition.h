@@ -19,6 +19,8 @@ inline void handle_interaction() {
         interaction_phase = InteractionPhase::MovingBack;
         return;
     }
+    if (horror_mode)
+        return;
 
     const glm::vec3 eye = position + glm::vec3(0.0f, EYE_HEIGHT, 0.0f);
     const float roomStartZ = room_offset().z;
@@ -98,7 +100,7 @@ inline void key_callback(GLFWwindow* window, int key, int, int action, int) {
             handle_interaction();
             break;
         case GLFW_KEY_Q:
-            //TODO: DO THIS HORROR EFFECT PART
+            horror_mode = !horror_mode;
             break;
         case GLFW_KEY_R:
             current_room = (current_room == Room::KITCHEN)? Room::BEDROOM : Room::KITCHEN;

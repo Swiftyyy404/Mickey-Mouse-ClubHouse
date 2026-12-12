@@ -20,6 +20,7 @@ inline glm::vec3 forward = glm::normalize(glm::vec3(0.0f, -0.3f, 1.0f));
 inline CameraView camera_view = CameraView::FIRST_PERSON;
 inline float aspect_ratio = SCREEN_WIDTH / SCREEN_HEIGHT;  // fel state 3ashan when window resizes, we can update this value
 inline Room current_room = Room::BEDROOM;
+inline bool horror_mode = false;
 
 inline bool interacting = false;
 
