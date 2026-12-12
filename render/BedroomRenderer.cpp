@@ -148,7 +148,7 @@ void init_bedroom() {
     bedroomFan->setPosition(fanTranslate);
     bedroomFan->setRotation(fanRotate);
 
-    bedroomCurtains = new AnimatedObject(bedroomCurtainsModel);
+    bedroomCurtains = new AnimatedObject(bedroomCurtainsModel, 1);
     const glm::vec3 curtainsMin = bedroomCurtainsModel->getMin();
     const glm::vec3 curtainsMax = bedroomCurtainsModel->getMax();
     const glm::vec3 curtainsFit = getScale(curtainsMin, curtainsMax) * BEDROOM_CURTAINS_SIZE;

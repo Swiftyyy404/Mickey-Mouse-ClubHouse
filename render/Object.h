@@ -9,8 +9,6 @@ class Object {
     void setPosition(glm::vec3 _pos);
     void setRotation(glm::vec3 _rotation);
     void setScale(glm::vec3 _scale);
-    glm::vec3 getMin() const;
-    glm::vec3 getMax() const;
 
     void draw(Shader& shader);
 

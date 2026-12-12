@@ -10,6 +10,34 @@
 inline glm::dvec2 prev_mouse_position{0.0};
 inline glm::dvec2 cur_mouse_position{0.0};
 
+
+inline void handle_interaction() {
+    const glm::vec3 eye = position + glm::vec3(0.0f, EYE_HEIGHT, 0.0f);
+    const float roomStartZ = room_offset().z;
+    const float minFacing = std::cos(glm::radians(static_cast<float>(INTERACTION_ANGLE)));
+    float nearestDistance = INTERACTION_RANGE;
+
+    AnimatedObject* target = nullptr;
+
+    for (AnimatedObject* object : animated_objects) {
+        const glm::vec3 center = object->getCenter();
+        if (center.z < roomStartZ || center.z >= roomStartZ + ROOM_SIZE) {
+            continue;
+        }
+
+        const glm::vec3 toCenter = center - eye;
+        const float distance = glm::length(toCenter);
+        if (distance <= nearestDistance && glm::dot(forward, toCenter) >= minFacing * distance) {
+            nearestDistance = distance;
+            target = object;
+        }
+    }
+
+    if (target) {
+        target->playInteractionAnimation();
+    }
+}
+
 inline void key_callback(GLFWwindow* window, int key, int, int action, int) {
     if(action != GLFW_PRESS) 
         return;
@@ -31,7 +59,7 @@ inline void key_callback(GLFWwindow* window, int key, int, int action, int) {
             camera_view = (camera_view == CameraView::FIRST_PERSON)? CameraView::THIRD_PERSON : CameraView::FIRST_PERSON;
             break;
         case GLFW_KEY_E:
-            //TODO: DO THIS INTERACTION PART
+            handle_interaction();
             break;
         case GLFW_KEY_Q:
             //TODO: DO THIS HORROR EFFECT PART
@@ -82,25 +110,6 @@ inline void transition(GLFWwindow* window, float dt) {
     if (glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS) move -= r;
 
     bool ok = glm::length(move) > 0.0f;
-
-    // for (const AnimatedObject* o : animated_objects) {
-    //     auto min = o->getMin();
-    //     auto max = o->getMax();
-
-    //     if (((position + move * SPEED * dt).x >= min.x && (position + move * SPEED * dt).x <= max.x) &&
-    //         (position + move * SPEED * dt).y >= min.y && (position + move * SPEED * dt).y <= max.y) {
-    //         ok = false;
-    //     }    
-    // }   
-    // for (const Object* o : static_objects) {
-    //     auto min = o->getMin();
-    //     auto max = o->getMax();
-    
-    //     if (((position + move * SPEED * dt).x >= min.x && (position + move * SPEED * dt).x <= max.x) &&
-    //         (position + move * SPEED * dt).y >= min.y && (position + move * SPEED * dt).y <= max.y) {
-    //         ok = false;
-    //     }    
-    // }   
 
     if (ok) {
         position += move * SPEED * dt;

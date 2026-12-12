@@ -9,7 +9,8 @@ namespace {
     constexpr int MAX_BONES = 60;
 }
 
-AnimatedObject::AnimatedObject(AnimatedModel* model) : model(model) {
+AnimatedObject::AnimatedObject(AnimatedModel* model, int interactionClip)
+    : model(model), interactionClip(interactionClip) {
 
     if (!model) {
         throw std::invalid_argument("Invalid animated model");
@@ -35,6 +36,15 @@ void AnimatedObject::setScale(glm::vec3 _scale) {
     scale = _scale;
 }
 
+glm::vec3 AnimatedObject::getCenter() const {
+    const glm::vec3 center = (model->getMin() + model->getMax()) * 0.5f;
+    return glm::vec3(getTransform() * glm::vec4(center, 1.0f));
+}
+
+void AnimatedObject::playInteractionAnimation() {
+    playAnimation(interactionClip);
+}
+
 void AnimatedObject::playAnimation(int index, bool loop) {
     const auto& animations = model->getAnimations();
 
@@ -54,16 +64,18 @@ void AnimatedObject::updateFrame(float dt) {
     animator.updateFrame(dt);
 }
 
-void AnimatedObject::draw(Shader& shader) {
+glm::mat4 AnimatedObject::getTransform() const {
     glm::mat4 mat(1.0f);
 
     mat = glm::translate(mat, pos);
     mat = glm::rotate(mat, glm::radians(rotation.x), glm::vec3(1, 0, 0));
     mat = glm::rotate(mat, glm::radians(rotation.y), glm::vec3(0, 1, 0));
     mat = glm::rotate(mat, glm::radians(rotation.z), glm::vec3(0, 0, 1));
-    mat = glm::scale(mat, scale);
+    return glm::scale(mat, scale);
+}
 
-    shader.setMat4("model", mat);
+void AnimatedObject::draw(Shader& shader) {
+    shader.setMat4("model", getTransform());
 
     const auto& matrices = animator.getFinalBoneMatrices();
 
