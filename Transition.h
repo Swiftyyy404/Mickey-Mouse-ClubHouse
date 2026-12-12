@@ -38,6 +38,35 @@ inline void handle_interaction() {
     }
 }
 
+struct Obstacle {
+    glm::vec3 center;
+    glm::vec3 size;
+};
+
+inline const Obstacle obstacles[] = {
+    {KITCHEN_STOVE_POSITION, KITCHEN_STOVE_SIZE},
+    {KITCHEN_COUNTER_POSITION, KITCHEN_COUNTER_SIZE},
+    {KITCHEN_TABLE_POSITION, KITCHEN_TABLE_SIZE},
+    {KITCHEN_CHAIR_POSITION, KITCHEN_CHAIR_SIZE},
+    {KITCHEN_OVEN_POSITION, KITCHEN_OVEN_SIZE},
+    {KITCHEN_TRASH_CAN_POSITION, KITCHEN_TRASH_CAN_SIZE},
+    {KITCHEN_FRIDGE_POSITION, KITCHEN_FRIDGE_SIZE},
+    {KITCHEN_CABINET_POSITION, KITCHEN_CABINET_SIZE},
+    
+    {BEDROOM_TABLE_POSITION, BEDROOM_TABLE_SIZE},
+    {BEDROOM_BED_FRAME_POSITION, BEDROOM_BED_FRAME_SIZE},
+    {BEDROOM_TV_POSITION, BEDROOM_TV_SIZE},
+    {BEDROOM_FAN_POSITION, BEDROOM_FAN_SIZE},
+    {BEDROOM_CURTAINS_POSITION, BEDROOM_CURTAINS_SIZE},
+};
+
+inline bool hits_obstacle(glm::vec3 p) {
+    for (const Obstacle &o : obstacles)
+        if (std::abs(p.x - o.center.x) < o.size.x / 2.0f + PLAYER_RADIUS && std::abs(p.z - o.center.z) < o.size.z / 2.0f + PLAYER_RADIUS)
+            return true;
+    return false;
+}
+
 inline void key_callback(GLFWwindow* window, int key, int, int action, int) {
     if(action != GLFW_PRESS) 
         return;
@@ -109,10 +138,12 @@ inline void transition(GLFWwindow* window, float dt) {
     if (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS) move += r;
     if (glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS) move -= r;
 
-    bool ok = glm::length(move) > 0.0f;
-
-    if (ok) {
-        position += move * SPEED * dt;
+    if (glm::length(move) > 0.0f) {
+        glm::vec3 position_change = move * SPEED * dt;
+        if(!hits_obstacle(position + glm::vec3(position_change.x, 0.0f, 0.0f)))
+            position.x += position_change.x;
+        if(!hits_obstacle(position + glm::vec3(0.0f, 0.0f, position_change.z)))
+            position.z += position_change.z;
     }
 
     glm::vec3 room = room_offset();

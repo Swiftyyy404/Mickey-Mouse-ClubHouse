@@ -61,7 +61,8 @@ static glm::mat4 get_projection() {
     float half_h = std::max(need_half_h, SCENE_HALF_SIZE / aspect_ratio);
     float half_w = half_h * aspect_ratio;
 
-    return glm::ortho(-half_w, half_w, -half_h, half_h, 1.0f, 3000.0f);
+    float near_plane = (camera_view == CameraView::TOP) ? 1.0f : SCENE_HALF_SIZE + 20.0f; // ebda2 el seeing cube men ba3d el wall
+    return glm::ortho(-half_w, half_w, -half_h, half_h, near_plane, 3000.0f);
 }
 
 void init_renderer() {
