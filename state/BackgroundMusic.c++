@@ -5,11 +5,7 @@
 
 namespace {
 constexpr const char* tracks[] = {
-    "sounds/Background Sound1.mp3",
-    "sounds/Background Sound2.mp3",
-    "sounds/Background Sound3.mp3",
-    "sounds/Background Sound4.mp3",
-    "sounds/Background Sound5.mp3",
+    "sounds/background-rain.wav",
 };
 constexpr int trackCount = sizeof(tracks) / sizeof(tracks[0]);
 }
@@ -35,7 +31,9 @@ void BackgroundMusic::loadTrack() {
     if (!trackReady) {
         std::cerr << "Could not load background music: " << tracks[currentTrack]
                   << " (" << result << ").\n";
+        return;
     }
+    ma_sound_set_looping(&track, MA_TRUE);
 }
 
 void BackgroundMusic::update(bool cutscenePlaying, bool musicOn, int volume) {

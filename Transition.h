@@ -104,6 +104,8 @@ inline void key_callback(GLFWwindow* window, int key, int, int action, int) {
             break;
         case GLFW_KEY_Q:
             horror_mode = !horror_mode;
+            if (horror_mode)
+                audio_manager.play_sound("sounds/horror-mode.wav");
             break;
         case GLFW_KEY_R:
             current_room = (current_room == Room::KITCHEN)? Room::BEDROOM : Room::KITCHEN;

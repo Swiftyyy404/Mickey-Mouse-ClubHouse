@@ -42,6 +42,7 @@ int main() {
 
     while (!glfwWindowShouldClose(window)) {
         glfwPollEvents();
+        audio_manager.updateMusic(false);
 
         float cur = glfwGetTime();
         float dt = cur - prev;
