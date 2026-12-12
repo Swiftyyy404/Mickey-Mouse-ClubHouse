@@ -83,24 +83,24 @@ inline void transition(GLFWwindow* window, float dt) {
 
     bool ok = glm::length(move) > 0.0f;
 
-    for (const AnimatedObject* o : animated_objects) {
-        auto min = o->getMin();
-        auto max = o->getMax();
+    // for (const AnimatedObject* o : animated_objects) {
+    //     auto min = o->getMin();
+    //     auto max = o->getMax();
 
-        if (((position + move * SPEED * dt).x >= min.x && (position + move * SPEED * dt).x <= max.x) &&
-            (position + move * SPEED * dt).y >= min.y && (position + move * SPEED * dt).y <= max.y) {
-            // ok = false;
-        }    
-    }   
-    for (const Object* o : static_objects) {
-        auto min = o->getMin();
-        auto max = o->getMax();
+    //     if (((position + move * SPEED * dt).x >= min.x && (position + move * SPEED * dt).x <= max.x) &&
+    //         (position + move * SPEED * dt).y >= min.y && (position + move * SPEED * dt).y <= max.y) {
+    //         ok = false;
+    //     }    
+    // }   
+    // for (const Object* o : static_objects) {
+    //     auto min = o->getMin();
+    //     auto max = o->getMax();
     
-        if (((position + move * SPEED * dt).x >= min.x && (position + move * SPEED * dt).x <= max.x) &&
-            (position + move * SPEED * dt).y >= min.y && (position + move * SPEED * dt).y <= max.y) {
-            // ok = false;
-        }    
-    }   
+    //     if (((position + move * SPEED * dt).x >= min.x && (position + move * SPEED * dt).x <= max.x) &&
+    //         (position + move * SPEED * dt).y >= min.y && (position + move * SPEED * dt).y <= max.y) {
+    //         ok = false;
+    //     }    
+    // }   
 
     if (ok) {
         position += move * SPEED * dt;
