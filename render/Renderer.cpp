@@ -25,8 +25,8 @@ static glm::mat4 get_view() {
     }
 
     const glm::vec3 up(0.0f, 1.0f, 0.0f);
-    const glm::vec3 center = glm::vec3(SCENE_HALF_SIZE, SCENE_HEIGHT / 2.0f, SCENE_HALF_SIZE) + room_offset();
-    const float far_away = SCENE_HALF_SIZE * 2.0f;
+    const glm::vec3 center = room_center();
+    const float far_away = overview_distance();
 
     glm::vec3 eye = position + glm::vec3(0.0f, EYE_HEIGHT, 0.0f);
     
@@ -35,16 +35,12 @@ static glm::mat4 get_view() {
             return glm::lookAt(eye, eye + forward, up);
 
         case CameraView::THIRD_PERSON: {
-            glm::vec3 right = glm::normalize(glm::cross(forward, up));
-
-            glm::vec3 cam = eye - forward * TP_DISTANCE + up * TP_HEIGHT + right * TP_SHOULDER;
-            cam.y = std::max(cam.y, 10.0f); // prevent camera from going below ground when you look up
-
-            return glm::lookAt(cam, eye + right * TP_SHOULDER, up);
+            const glm::vec3 cam = shoulder_camera(eye);
+            return glm::lookAt(cam, cam + forward * TP_DISTANCE - up * TP_HEIGHT, up);
         }
 
         case CameraView::TOP:
-            return glm::lookAt(glm::vec3(SCENE_HALF_SIZE, far_away, SCENE_HALF_SIZE) + room_offset(), glm::vec3(SCENE_HALF_SIZE, 0.0f, SCENE_HALF_SIZE) + room_offset(), glm::vec3(0.0f, 0.0f, -1.0f));
+            return glm::lookAt(room_spawn() + glm::vec3(0, far_away, 0), room_spawn(), glm::vec3(0.0f, 0.0f, -1.0f));
 
         case CameraView::FRONT:
             return glm::lookAt(center + glm::vec3(0.0f, 0.0f, far_away), center, up);
@@ -60,20 +56,24 @@ static glm::mat4 get_view() {
 static glm::mat4 get_projection() {
     const glm::mat4 perspective = glm::perspective(glm::radians(FOV), aspect_ratio, 1.0f, 3000.0f);
     if (camera_view == CameraView::FIRST_PERSON || camera_view == CameraView::THIRD_PERSON ||
-        (interacting && interaction_time >= 1.0f))
+        (interacting && time >= 1.0f))
         return perspective;
 
-    float need_half_h = (camera_view == CameraView::TOP) ? SCENE_HALF_SIZE : (SCENE_HEIGHT / 2.0f);
-
-    float half_h = std::max(need_half_h, SCENE_HALF_SIZE / aspect_ratio);
-    float half_w = half_h * aspect_ratio;
-
-    float near_plane = (camera_view == CameraView::TOP) ? 1.0f : SCENE_HALF_SIZE + 20.0f; // ebda2 el seeing cube men ba3d el wall
+    const auto size = room_size();
+    const bool top = camera_view == CameraView::TOP;
+    const bool side = camera_view == CameraView::SIDE;
+    const float width = side ? size.z : size.x;
+    const float height = top ? size.z : SCENE_HEIGHT;
+    const float half_h = 0.52f * std::max(height, width / aspect_ratio);
+    const float half_w = half_h * aspect_ratio;
+    // Clip the wall nearest the camera in elevation views.
+    const float depth = side ? size.x : size.z;
+    const float near_plane = top ? 1.0f : overview_distance() - depth * 0.5f + 8.0f;
     const glm::mat4 overview = glm::ortho(-half_w, half_w, -half_h, half_h, near_plane, 3000.0f);
     if (!interacting)
         return overview;
 
-    return overview * (interaction_distance * (1.0f - interaction_time)) + perspective * interaction_time;
+    return overview * (interaction_distance * (1.0f - time)) + perspective * time;
 }
 
 void init_renderer() {
@@ -120,7 +120,7 @@ void render(float dt) {
         targetShader->setVec3("directionalLight.diffuse", glm::vec3(0.38f, 0.43f, 0.54f) * dim * tint);
         targetShader->setVec3("directionalLight.specular", glm::vec3(0.24f) * dim * tint);
 
-        targetShader->setVec3("pointLight.position", glm::vec3(SCENE_HALF_SIZE, SCENE_HEIGHT - 30.0f, SCENE_HALF_SIZE) + room_offset() + swing);
+        targetShader->setVec3("pointLight.position", room_spawn() + glm::vec3(0, SCENE_HEIGHT - 30.0f, 0) + swing);
         targetShader->setVec3("pointLight.ambient", glm::vec3(0.035f, 0.025f, 0.018f) * pointPulse * tint * flicker);
         targetShader->setVec3("pointLight.diffuse", glm::vec3(1.0f, 0.76f, 0.52f) * pointPulse * tint * flicker);
         targetShader->setVec3("pointLight.specular", glm::vec3(0.8f, 0.65f, 0.45f) * pointPulse * tint * flicker);
@@ -147,28 +147,28 @@ void render(float dt) {
     shader->setFloat("roomHeight", SCENE_HEIGHT);
 
     Object roomWalls(emptyRoomModel);
-    roomWalls.setScale(glm::vec3(ROOM_SIZE / 10.0f, SCENE_HEIGHT / 10.0f, ROOM_SIZE / 10.0f));
+    const auto size = room_size();
+    roomWalls.setScale(glm::vec3(size.x, SCENE_HEIGHT, size.z) / 10.0f);
     roomWalls.setRotation(glm::vec3(0.0f));
+    roomWalls.setPosition(room_spawn() + glm::vec3(0, 1.15f, 0));
     shader->setBool("roomWalls", true);
-    shader->setVec3("objectColor", glm::vec3(0.72f, 0.62f, 0.49f));
-    roomWalls.setPosition(glm::vec3(SCENE_HALF_SIZE, 1.15f, SCENE_HALF_SIZE));
-    roomWalls.draw(*shader);
-
-    shader->setVec3("objectColor", glm::vec3(0.48f, 0.61f, 0.72f));
-    roomWalls.setPosition(glm::vec3(SCENE_HALF_SIZE, 1.15f, ROOM_SIZE * 1.5f));
+    shader->setVec3("objectColor", current_room == Room::KITCHEN
+        ? glm::vec3(0.72f, 0.62f, 0.49f) : glm::vec3(0.48f, 0.61f, 0.72f));
     roomWalls.draw(*shader);
     shader->setBool("roomWalls", false);
     shader->setVec3("objectColor", glm::vec3(1.0f));
 
-    if (!interacting || interaction_time < 1.0f)
+    if (!interacting || time < 1.0f)
         draw_player(*shader);
     animatedShader->use();
     setLighting(animatedShader);
     animatedShader->setMat4("view", view);
     animatedShader->setMat4("projection", projection);
 
-    render_kitchen(dt, *shader, *animatedShader);
-    render_bedroom(dt, *shader, *animatedShader);
+    if (current_room == Room::KITCHEN)
+        render_kitchen(dt, *shader, *animatedShader);
+    else
+        render_bedroom(dt, *shader, *animatedShader);
 
     if (interacting) {
         upd(dt);

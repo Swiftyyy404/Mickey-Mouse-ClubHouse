@@ -100,12 +100,10 @@ void init_bedroom() {
     bedroomBedFrame = new Object(bedroomBedFrameModel);
     const glm::vec3 bedFrameMin = bedroomBedFrameModel->getMin();
     const glm::vec3 bedFrameMax = bedroomBedFrameModel->getMax();
-    const glm::vec3 bedFrameRotatedMin(-bedFrameMax.x, bedFrameMin.y, -bedFrameMax.z);
-    const glm::vec3 bedFrameRotatedMax(-bedFrameMin.x, bedFrameMax.y, -bedFrameMin.z);
-    const glm::vec3 bedFrameFit = getScale(bedFrameRotatedMin, bedFrameRotatedMax) * BEDROOM_BED_FRAME_SIZE;
-    glm::vec3 bedFrameTranslate = BEDROOM_BED_FRAME_POSITION + getTranslate(bedFrameRotatedMin, bedFrameRotatedMax) * bedFrameFit;
-    bedFrameTranslate.y = BEDROOM_BED_FRAME_POSITION.y - bedFrameRotatedMin.y * bedFrameFit.y;
-    const glm::vec3 bedFrameRotate(0.0f, 180.0f, 0.0f);
+    const glm::vec3 bedFrameFit = getScale(bedFrameMin, bedFrameMax) * BEDROOM_BED_FRAME_SIZE;
+    glm::vec3 bedFrameTranslate = BEDROOM_BED_FRAME_POSITION + getTranslate(bedFrameMin, bedFrameMax) * bedFrameFit;
+    bedFrameTranslate.y = BEDROOM_BED_FRAME_POSITION.y - bedFrameMin.y * bedFrameFit.y;
+    const glm::vec3 bedFrameRotate(0.0f);
 
     bedroomBedFrame->setScale(bedFrameFit);
     bedroomBedFrame->setPosition(bedFrameTranslate);
@@ -115,7 +113,7 @@ void init_bedroom() {
     const glm::vec3 tvMin = bedroomTvModel->getMin();
     const glm::vec3 tvMax = bedroomTvModel->getMax();
     const glm::vec3 tvFit = getScale(tvMin, tvMax) * BEDROOM_TV_SIZE;
-    const glm::vec3 tvRotate(0.0f, 4.953257f, 0.0f);
+    const glm::vec3 tvRotate(0.0f, BEDROOM_TV_YAW, 0.0f);
     const glm::mat3 tvYaw(glm::rotate(glm::mat4(1.0f), glm::radians(tvRotate.y), glm::vec3(0.0f, 1.0f, 0.0f)));
     glm::vec3 tvTranslate = BEDROOM_TV_POSITION + tvYaw * (getTranslate(tvMin, tvMax) * tvFit);
     tvTranslate.y = BEDROOM_TV_POSITION.y - tvMin.y * tvFit.y;
@@ -129,27 +127,29 @@ void init_bedroom() {
     const glm::vec3 bookMax = bedroomBookModel->getMax();
     const glm::vec3 bookFit = getScale(bookMin, bookMax) * BEDROOM_BOOK_SIZE;
     const float bookScale = std::min({bookFit.x, bookFit.y, bookFit.z});
-    glm::vec3 bookTranslate = BEDROOM_BOOK_POSITION + getTranslate(bookMin, bookMax) * bookScale;
+    const glm::vec3 bookRotate(0, BEDROOM_BOOK_YAW, 0);
+    const glm::mat3 bookYaw(glm::rotate(glm::mat4(1), glm::radians(bookRotate.y), glm::vec3(0, 1, 0)));
+    glm::vec3 bookTranslate = BEDROOM_BOOK_POSITION + bookYaw * (getTranslate(bookMin, bookMax) * bookScale);
     bookTranslate.y = BEDROOM_BOOK_POSITION.y - bookMin.y * bookScale;
-    const glm::vec3 bookRotate(0.0f);
 
     bedroomBook->setScale(glm::vec3(bookScale));
     bedroomBook->setPosition(bookTranslate);
     bedroomBook->setRotation(bookRotate);
-    bedroomBook->setInteractionCameraSide(glm::vec3(0.15f, 1.0f, -0.6f));
+    bedroomBook->setInteractionCameraSide(glm::vec3(0.15f, 1.0f, 0.6f));
 
     bedroomFan = new AnimatedObject(bedroomFanModel);
     const glm::vec3 fanMin = bedroomFanModel->getMin();
     const glm::vec3 fanMax = bedroomFanModel->getMax();
     const glm::vec3 fanFit = getScale(fanMin, fanMax) * BEDROOM_FAN_SIZE;
-    glm::vec3 fanTranslate = BEDROOM_FAN_POSITION + getTranslate(fanMin, fanMax) * fanFit;
+    const glm::vec3 fanRotate(0, BEDROOM_FAN_YAW, 0);
+    const glm::mat3 fanYaw(glm::rotate(glm::mat4(1), glm::radians(fanRotate.y), glm::vec3(0, 1, 0)));
+    glm::vec3 fanTranslate = BEDROOM_FAN_POSITION + fanYaw * (getTranslate(fanMin, fanMax) * fanFit);
     fanTranslate.y = BEDROOM_FAN_POSITION.y - fanMin.y * fanFit.y;
-    const glm::vec3 fanRotate(0.0f);
 
     bedroomFan->setScale(fanFit);
     bedroomFan->setPosition(fanTranslate);
     bedroomFan->setRotation(fanRotate);
-    bedroomFan->setInteractionCameraSide(glm::vec3(0.6f, 0.25f, 1.0f));
+    bedroomFan->setInteractionCameraSide(glm::vec3(-0.8f, 0.25f, -1.0f));
 
     bedroomCurtains = new AnimatedObject(bedroomCurtainsModel, 1);
     const glm::vec3 curtainsMin = bedroomCurtainsModel->getMin();
@@ -169,9 +169,10 @@ void init_bedroom() {
     const glm::vec3 phoneMax = bedroomPhoneModel->getMax();
     const glm::vec3 phoneFit = getScale(phoneMin, phoneMax) * BEDROOM_PHONE_SIZE;
     const float phoneScale = std::min({phoneFit.x, phoneFit.y, phoneFit.z});
-    glm::vec3 phoneTranslate = BEDROOM_PHONE_POSITION + getTranslate(phoneMin, phoneMax) * phoneScale;
+    const glm::vec3 phoneRotate(0, BEDROOM_PHONE_YAW, 0);
+    const glm::mat3 phoneYaw(glm::rotate(glm::mat4(1), glm::radians(phoneRotate.y), glm::vec3(0, 1, 0)));
+    glm::vec3 phoneTranslate = BEDROOM_PHONE_POSITION + phoneYaw * (getTranslate(phoneMin, phoneMax) * phoneScale);
     phoneTranslate.y = BEDROOM_PHONE_POSITION.y - phoneMin.y * phoneScale;
-    const glm::vec3 phoneRotate(0.0f);
 
     bedroomPhone->setScale(glm::vec3(phoneScale));
     bedroomPhone->setPosition(phoneTranslate);

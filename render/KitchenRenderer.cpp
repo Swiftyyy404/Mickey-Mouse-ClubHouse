@@ -1,4 +1,5 @@
 #include "KitchenRenderer.h"
+#include <glm/gtc/matrix_transform.hpp>
 #include "AnimatedObject.h"
 #include "Object.h"
 #include "CONSTANTS.h"
@@ -18,7 +19,9 @@ namespace {
     };
 
     constexpr auto getTranslate = [](glm::vec3 min, glm::vec3 max) {
-        return -(min + max) / 2.0f;
+        glm::vec3 offset = -(min + max) / 2.0f;
+        offset.y = -min.y;
+        return offset;
     };
 
     AnimatedModel* ovenModel;
@@ -55,63 +58,53 @@ void init_kitchen() {
     const glm::vec3 floorMin = kitchenFloorModel->getMin();
     const glm::vec3 floorMax = kitchenFloorModel->getMax();
     const glm::vec3 floorFit = getScale(floorMin, floorMax) * KITCHEN_FLOOR_SIZE;
-    glm::vec3 floorTranslate = KITCHEN_FLOOR_POSITION + getTranslate(floorMin, floorMax) * floorFit;
-    floorTranslate.y = KITCHEN_FLOOR_POSITION.y - floorMin.y * floorFit.y;
+    const glm::vec3 floorTranslate = KITCHEN_FLOOR_POSITION + getTranslate(floorMin, floorMax) * floorFit;
     const glm::vec3 floorRotate(0.0f);
 
     kitchenFloor->setScale(floorFit);
     kitchenFloor->setPosition(floorTranslate);
     kitchenFloor->setRotation(floorRotate);
 
-    kitchenStove = new Object(kitchenStoveModel);
-    const glm::vec3 stoveMin = kitchenStoveModel->getMin();
-    const glm::vec3 stoveMax = kitchenStoveModel->getMax();
-    const glm::vec3 stoveFit = getScale(stoveMin, stoveMax) * KITCHEN_STOVE_SIZE;
-    glm::vec3 stoveTranslate = KITCHEN_STOVE_POSITION + getTranslate(stoveMin, stoveMax) * stoveFit;
-    stoveTranslate.y = KITCHEN_STOVE_POSITION.y - stoveMin.y * stoveFit.y;
-    const glm::vec3 stoveRotate(0.0f);
+    const glm::vec3 up(0, 1, 0);
+    const glm::mat3 backRowYaw(glm::rotate(glm::mat4(1), glm::radians(KITCHEN_BACK_ROW_YAW), up));
 
+    kitchenStove = new Object(kitchenStoveModel);
+    const auto stoveMin = kitchenStoveModel->getMin();
+    const auto stoveMax = kitchenStoveModel->getMax();
+    const auto stoveFit = getScale(stoveMin, stoveMax) * KITCHEN_STOVE_SIZE;
+    const auto stoveOffset = getTranslate(stoveMin, stoveMax) * stoveFit;
     kitchenStove->setScale(stoveFit);
-    kitchenStove->setPosition(stoveTranslate);
-    kitchenStove->setRotation(stoveRotate);
+    kitchenStove->setRotation(glm::vec3(0, KITCHEN_BACK_ROW_YAW, 0));
+    kitchenStove->setPosition(KITCHEN_STOVE_POSITION + backRowYaw * stoveOffset);
 
     kitchenCounter = new Object(kitchenCounterModel);
-    const glm::vec3 counterMin = kitchenCounterModel->getMin();
-    const glm::vec3 counterMax = kitchenCounterModel->getMax();
-    const glm::vec3 counterFit = getScale(counterMin, counterMax) * KITCHEN_COUNTER_SIZE;
-    glm::vec3 counterTranslate = KITCHEN_COUNTER_POSITION + getTranslate(counterMin, counterMax) * counterFit;
-    counterTranslate.y = KITCHEN_COUNTER_POSITION.y - counterMin.y * counterFit.y;
-    const glm::vec3 counterRotate(0.0f);
-
+    const auto counterMin = kitchenCounterModel->getMin();
+    const auto counterMax = kitchenCounterModel->getMax();
+    const auto counterSize = KITCHEN_COUNTER_SIZE;
+    const auto counterFit = getScale(counterMin, counterMax) * glm::vec3(counterSize.z, counterSize.y, counterSize.x);
+    const auto counterOffset = getTranslate(counterMin, counterMax) * counterFit;
     kitchenCounter->setScale(counterFit);
-    kitchenCounter->setPosition(counterTranslate);
-    kitchenCounter->setRotation(counterRotate);
+    kitchenCounter->setRotation(glm::vec3(0, KITCHEN_BACK_ROW_YAW, 0));
+    kitchenCounter->setPosition(KITCHEN_COUNTER_POSITION + backRowYaw * counterOffset);
 
     kitchenTable = new Object(kitchenTableModel);
-    const glm::vec3 tableMin = kitchenTableModel->getMin();
-    const glm::vec3 tableMax = kitchenTableModel->getMax();
-    const glm::vec3 tableFit = getScale(tableMin, tableMax) * KITCHEN_TABLE_SIZE;
-    glm::vec3 tableTranslate = KITCHEN_TABLE_POSITION + getTranslate(tableMin, tableMax) * tableFit;
-    tableTranslate.y = KITCHEN_TABLE_POSITION.y - tableMin.y * tableFit.y;
-    const glm::vec3 tableRotate(0.0f);
-
+    const auto tableMin = kitchenTableModel->getMin();
+    const auto tableMax = kitchenTableModel->getMax();
+    const auto tableFit = getScale(tableMin, tableMax) * KITCHEN_TABLE_SIZE;
+    const auto tableOffset = getTranslate(tableMin, tableMax) * tableFit;
     kitchenTable->setScale(tableFit);
-    kitchenTable->setPosition(tableTranslate);
-    kitchenTable->setRotation(tableRotate);
+    kitchenTable->setRotation(glm::vec3(0, 0, 0));
+    kitchenTable->setPosition(KITCHEN_TABLE_POSITION + tableOffset);
 
     kitchenChair = new Object(kitchenChairModel);
-    const glm::vec3 chairMin = kitchenChairModel->getMin();
-    const glm::vec3 chairMax = kitchenChairModel->getMax();
-    const glm::vec3 chairRotatedMin(-chairMax.x, chairMin.y, -chairMax.z);
-    const glm::vec3 chairRotatedMax(-chairMin.x, chairMax.y, -chairMin.z);
-    const glm::vec3 chairFit = getScale(chairRotatedMin, chairRotatedMax) * KITCHEN_CHAIR_SIZE;
-    glm::vec3 chairTranslate = KITCHEN_CHAIR_POSITION + getTranslate(chairRotatedMin, chairRotatedMax) * chairFit;
-    chairTranslate.y = KITCHEN_CHAIR_POSITION.y - chairRotatedMin.y * chairFit.y;
-    const glm::vec3 chairRotate(0.0f, 180.0f, 0.0f);
-
+    const auto chairMin = kitchenChairModel->getMin();
+    const auto chairMax = kitchenChairModel->getMax();
+    const glm::mat3 chairYaw(glm::rotate(glm::mat4(1), glm::radians(KITCHEN_CHAIR_YAW), up));
+    const auto chairFit = getScale(chairMin, chairMax) * KITCHEN_CHAIR_SIZE;
+    const auto chairOffset = getTranslate(chairMin, chairMax) * chairFit;
     kitchenChair->setScale(chairFit);
-    kitchenChair->setPosition(chairTranslate);
-    kitchenChair->setRotation(chairRotate);
+    kitchenChair->setRotation(glm::vec3(0, KITCHEN_CHAIR_YAW, 0));
+    kitchenChair->setPosition(KITCHEN_CHAIR_POSITION + chairYaw * chairOffset);
 
     ovenModel = new AnimatedModel("models/oven/oven.glb");
     trashCanModel = new AnimatedModel("models/trash-can/trash-can.glb");
@@ -119,60 +112,45 @@ void init_kitchen() {
     cabinetModel = new AnimatedModel("models/cabinet/cabinet.glb");
 
     oven = new AnimatedObject(ovenModel);
-    const glm::vec3 ovenMin = ovenModel->getMin();
-    const glm::vec3 ovenMax = ovenModel->getMax();
-    const glm::vec3 ovenFit = getScale(ovenMin, ovenMax) * KITCHEN_OVEN_SIZE;
-    glm::vec3 ovenTranslate = KITCHEN_OVEN_POSITION + getTranslate(ovenMin, ovenMax) * ovenFit;
-    ovenTranslate.y = KITCHEN_OVEN_POSITION.y - ovenMin.y * ovenFit.y;
-    const glm::vec3 ovenRotate(0.0f);
-
+    const auto ovenMin = ovenModel->getMin();
+    const auto ovenMax = ovenModel->getMax();
+    const auto ovenFit = getScale(ovenMin, ovenMax) * KITCHEN_OVEN_SIZE;
+    const auto ovenOffset = getTranslate(ovenMin, ovenMax) * ovenFit;
     oven->setScale(ovenFit);
-    oven->setPosition(ovenTranslate);
-    oven->setRotation(ovenRotate);
-    oven->setInteractionCameraSide(glm::vec3(1.0f, -0.2f, -0.25f));
+    oven->setRotation(glm::vec3(0, KITCHEN_BACK_ROW_YAW, 0));
+    oven->setPosition(KITCHEN_OVEN_POSITION + backRowYaw * ovenOffset);
+    oven->setInteractionCameraSide(glm::vec3(-0.25f, 0.12f, 1.0f));
 
     trashCan = new AnimatedObject(trashCanModel);
-    const glm::vec3 trashCanMin = trashCanModel->getMin();
-    const glm::vec3 trashCanMax = trashCanModel->getMax();
-    const glm::vec3 trashCanFit = getScale(trashCanMin, trashCanMax) * KITCHEN_TRASH_CAN_SIZE;
-    glm::vec3 trashCanTranslate = KITCHEN_TRASH_CAN_POSITION + getTranslate(trashCanMin, trashCanMax) * trashCanFit;
-    trashCanTranslate.y = KITCHEN_TRASH_CAN_POSITION.y - trashCanMin.y * trashCanFit.y;
-    const glm::vec3 trashCanRotate(0.0f, 180.0f, 0.0f);
-
+    const auto trashCanMin = trashCanModel->getMin();
+    const auto trashCanMax = trashCanModel->getMax();
+    const glm::mat3 trashCanYaw(glm::rotate(glm::mat4(1), glm::radians(KITCHEN_TRASH_CAN_YAW), up));
+    const auto trashCanFit = getScale(trashCanMin, trashCanMax) * KITCHEN_TRASH_CAN_SIZE;
+    const auto trashCanOffset = getTranslate(trashCanMin, trashCanMax) * trashCanFit;
     trashCan->setScale(trashCanFit);
-    trashCan->setPosition(trashCanTranslate);
-    trashCan->setRotation(trashCanRotate);
+    trashCan->setRotation(glm::vec3(0, KITCHEN_TRASH_CAN_YAW, 0));
+    trashCan->setPosition(KITCHEN_TRASH_CAN_POSITION + trashCanYaw * trashCanOffset);
     trashCan->setInteractionCameraSide(glm::vec3(1.0f, 0.6f, 0.3f));
 
     fridge = new AnimatedObject(fridgeModel);
-    const glm::vec3 fridgeMin = fridgeModel->getMin();
-    const glm::vec3 fridgeMax = fridgeModel->getMax();
-    const glm::vec3 fridgeRotatedMin(-fridgeMax.z, fridgeMin.y, fridgeMin.x);
-    const glm::vec3 fridgeRotatedMax(-fridgeMin.z, fridgeMax.y, fridgeMax.x);
-    const glm::vec3 fridgeFit = getScale(fridgeRotatedMin, fridgeRotatedMax) * KITCHEN_FRIDGE_SIZE;
-    glm::vec3 fridgeTranslate = KITCHEN_FRIDGE_POSITION + getTranslate(fridgeRotatedMin, fridgeRotatedMax) * fridgeFit;
-    fridgeTranslate.y = KITCHEN_FRIDGE_POSITION.y - fridgeRotatedMin.y * fridgeFit.y;
-    const glm::vec3 fridgeRotate(0.0f, 90.0f, 0.0f);
-
-    fridge->setScale(glm::vec3(fridgeFit.z, fridgeFit.y, fridgeFit.x));
-    fridge->setPosition(fridgeTranslate);
-    fridge->setRotation(fridgeRotate);
-    fridge->setInteractionCameraSide(glm::vec3(1.0f, 0.0f, 0.25f));
+    const auto fridgeMin = fridgeModel->getMin();
+    const auto fridgeMax = fridgeModel->getMax();
+    const auto fridgeFit = getScale(fridgeMin, fridgeMax) * KITCHEN_FRIDGE_SIZE;
+    const auto fridgeOffset = getTranslate(fridgeMin, fridgeMax) * fridgeFit;
+    fridge->setScale(fridgeFit);
+    fridge->setRotation(glm::vec3(0, 0, 0));
+    fridge->setPosition(KITCHEN_FRIDGE_POSITION + fridgeOffset);
+    fridge->setInteractionCameraSide(glm::vec3(0.25f, 0.0f, 1.0f));
 
     cabinet = new AnimatedObject(cabinetModel);
-    const glm::vec3 cabinetMin = cabinetModel->getMin();
-    const glm::vec3 cabinetMax = cabinetModel->getMax();
-    const glm::vec3 cabinetRotatedMin(-cabinetMax.x, cabinetMin.y, -cabinetMax.z);
-    const glm::vec3 cabinetRotatedMax(-cabinetMin.x, cabinetMax.y, -cabinetMin.z);
-    const glm::vec3 cabinetFit = getScale(cabinetRotatedMin, cabinetRotatedMax) * KITCHEN_CABINET_SIZE;
-    glm::vec3 cabinetTranslate = KITCHEN_CABINET_POSITION + getTranslate(cabinetRotatedMin, cabinetRotatedMax) * cabinetFit;
-    cabinetTranslate.y = KITCHEN_CABINET_POSITION.y - cabinetRotatedMin.y * cabinetFit.y;
-    const glm::vec3 cabinetRotate(0.0f, 180.0f, 0.0f);
-
+    const auto cabinetMin = cabinetModel->getMin();
+    const auto cabinetMax = cabinetModel->getMax();
+    const auto cabinetFit = getScale(cabinetMin, cabinetMax) * KITCHEN_CABINET_SIZE;
+    const auto cabinetOffset = getTranslate(cabinetMin, cabinetMax) * cabinetFit;
     cabinet->setScale(cabinetFit);
-    cabinet->setPosition(cabinetTranslate);
-    cabinet->setRotation(cabinetRotate);
-    cabinet->setInteractionCameraSide(glm::vec3(-1.0f, 0.0f, -0.25f));
+    cabinet->setRotation(glm::vec3(0, 0, 0));
+    cabinet->setPosition(KITCHEN_CABINET_POSITION + cabinetOffset);
+    cabinet->setInteractionCameraSide(glm::vec3(1.0f, 0.0f, 0.25f));
 
     animated_objects.insert(animated_objects.end(), {
         oven, trashCan,

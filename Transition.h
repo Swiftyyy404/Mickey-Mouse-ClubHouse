@@ -14,8 +14,11 @@ inline glm::dvec2 cur_mouse_position{0.0};
 
 inline void handle_interaction() {
     if (interacting) {
-        if (interaction_phase == InteractionPhase::Playing)
+        if (interaction_phase == InteractionPhase::Playing) {
+            // Restore the startup pose, even when the interaction uses another clip.
+            interaction_object->playAnimation(0);
             interaction_object->stopAnimation();
+        }
         interaction_phase = InteractionPhase::MovingBack;
         return;
     }
@@ -31,7 +34,7 @@ inline void handle_interaction() {
 
     for (AnimatedObject* object : animated_objects) {
         const glm::vec3 center = object->getCenter();
-        if (center.z < roomStartZ || center.z >= roomStartZ + ROOM_SIZE) {
+        if (center.z < roomStartZ || center.z >= roomStartZ + room_size().z) {
             continue;
         }
 
@@ -104,7 +107,7 @@ inline void key_callback(GLFWwindow* window, int key, int, int action, int) {
             break;
         case GLFW_KEY_R:
             current_room = (current_room == Room::KITCHEN)? Room::BEDROOM : Room::KITCHEN;
-            position = glm::vec3(500.0f, 0.0f, 500.0f) + room_offset();
+            position = room_spawn();
             break;
     }
 }
@@ -159,6 +162,6 @@ inline void transition(GLFWwindow* window, float dt) {
     }
 
     glm::vec3 room = room_offset();
-    position.x = std::clamp(position.x, PLAYER_RADIUS, ROOM_SIZE - PLAYER_RADIUS);
-    position.z = std::clamp(position.z, room.z + PLAYER_RADIUS, room.z + ROOM_SIZE - PLAYER_RADIUS);
+    position.x = std::clamp(position.x, PLAYER_RADIUS, room_size().x - PLAYER_RADIUS);
+    position.z = std::clamp(position.z, room.z + PLAYER_RADIUS, room.z + room_size().z - PLAYER_RADIUS);
 }
