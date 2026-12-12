@@ -55,6 +55,7 @@ int main() {
         glfwSwapBuffers(window);
     }
 
+    audio_manager.shutdown();
     shutdown_hud();
     exterminate();
     glfwDestroyWindow(window);

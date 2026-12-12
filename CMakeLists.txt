@@ -40,6 +40,8 @@ endif()
 
 add_executable(${PROJECT_NAME}
     ${sources}
+    state/AudioManager.c++
+    state/BackgroundMusic.c++
     render/AnimatedModel.cpp
     render/AnimatedObject.cpp
     render/utils/Animation.cpp
@@ -69,6 +71,9 @@ add_custom_target(copy_runtime_assets
     COMMAND ${CMAKE_COMMAND} -E copy_directory
         "${CMAKE_CURRENT_SOURCE_DIR}/render/shaders"
         "$<TARGET_FILE_DIR:${PROJECT_NAME}>/render/shaders"
+    COMMAND ${CMAKE_COMMAND} -E copy_directory
+        "${CMAKE_CURRENT_SOURCE_DIR}/sounds"
+        "$<TARGET_FILE_DIR:${PROJECT_NAME}>/sounds"
     VERBATIM
 )
 add_dependencies(${PROJECT_NAME} copy_runtime_assets)

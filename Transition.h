@@ -162,6 +162,13 @@ inline void transition(GLFWwindow* window, float dt) {
     }
 
     glm::vec3 room = room_offset();
+    const glm::vec3 unclamped = position;
     position.x = std::clamp(position.x, PLAYER_RADIUS, room_size().x - PLAYER_RADIUS);
     position.z = std::clamp(position.z, room.z + PLAYER_RADIUS, room.z + room_size().z - PLAYER_RADIUS);
+
+    static bool wasClamped = false;
+    const bool clamped = position != unclamped;
+    if (clamped && !wasClamped)
+        audio_manager.play_sound("sounds/wall-hit.wav");
+    wasClamped = clamped;
 }

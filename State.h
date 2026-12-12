@@ -1,4 +1,5 @@
 #pragma once
+#include "state/AudioManager.h"
 #include "CONSTANTS.h"
 #include <glm/glm.hpp>
 
@@ -21,6 +22,7 @@ inline CameraView camera_view = CameraView::FIRST_PERSON;
 inline float aspect_ratio = SCREEN_WIDTH / SCREEN_HEIGHT;  // fel state 3ashan when window resizes, we can update this value
 inline Room current_room = Room::BEDROOM;
 inline bool horror_mode = false;
+inline AudioManager audio_manager;
 
 inline bool interacting = false;
 
