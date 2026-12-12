@@ -1,5 +1,12 @@
+#pragma once
+
 #include <render/Model.h>
+#include <render/Object.h>
+#include <render/AnimatedObject.h>
 #include <vector>
+
+inline std::vector<AnimatedObject*> animated_objects;
+inline std::vector<Object*> static_objects;
 
 // define objects here
 // say we want a cube at <1, 0, 1>

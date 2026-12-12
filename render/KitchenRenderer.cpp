@@ -3,6 +3,8 @@
 #include "Object.h"
 #include "CONSTANTS.h"
 
+#include <render/Renderer.h>
+
 namespace {
     constexpr auto getScale = [](glm::vec3 min, glm::vec3 max) {
         glm::vec3 size = max - min;
@@ -167,10 +169,14 @@ void init_kitchen() {
     cabinet->setPosition(cabinetTranslate);
     cabinet->setRotation(cabinetRotate);
 
-    oven->playAnimation(0, true);
-    trashCan->playAnimation(0, true);
-    fridge->playAnimation(0, true);
-    cabinet->playAnimation(0, true);
+    animated_objects.insert(animated_objects.end(), {
+        oven, trashCan,
+        fridge, cabinet
+    });
+    static_objects.insert(static_objects.end(), {
+        kitchenCounter, kitchenStove, 
+        kitchenTable, kitchenChair
+    });
 }
 
 void render_kitchen(float dt, Shader& shader, Shader& animatedShader) {
