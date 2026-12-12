@@ -63,7 +63,7 @@ inline void key_callback(GLFWwindow* window, int key, int, int action, int) {
             //TODO: DO THIS INTERACTION PART
             break;
         case GLFW_KEY_Q:
-            //TODO: DO THIS HORROR EFFECT PART
+            horror_mode = !horror_mode;
             break;
         case GLFW_KEY_R:
             current_room = (current_room == Room::KITCHEN)? Room::BEDROOM : Room::KITCHEN;

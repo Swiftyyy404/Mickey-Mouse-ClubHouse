@@ -4,6 +4,7 @@
 #include <render/Renderer.h>
 #include "Object.h"
 #include "CONSTANTS.h"
+#include "State.h"
 
 #include <glm/gtc/matrix_transform.hpp>
 
@@ -192,13 +193,24 @@ void render_bedroom(float dt, Shader& shader, Shader& animatedShader) {
     bedroomTv->draw(shader);
 
     animatedShader.use();
-    bedroomBook->updateFrame(dt);
+
+    static bool wasHorror = false;
+    if (horror_mode != wasHorror) {
+        wasHorror = horror_mode;
+        for (AnimatedObject* o : {bedroomBook, bedroomFan, bedroomCurtains, bedroomPhone}) {
+            o->playAnimation(0, horror_mode);
+            if (!horror_mode) o->stopAnimation();
+        }
+    }
+    const float animDt = horror_mode ? dt * 0.4f : dt;
+
+    bedroomBook->updateFrame(animDt);
     bedroomBook->draw(animatedShader);
-    bedroomFan->updateFrame(dt);
+    bedroomFan->updateFrame(animDt);
     bedroomFan->draw(animatedShader);
-    bedroomCurtains->updateFrame(dt);
+    bedroomCurtains->updateFrame(animDt);
     bedroomCurtains->draw(animatedShader);
-    bedroomPhone->updateFrame(dt);
+    bedroomPhone->updateFrame(animDt);
     bedroomPhone->draw(animatedShader);
 }
 

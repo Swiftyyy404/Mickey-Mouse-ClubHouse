@@ -87,6 +87,7 @@ inline void draw_hud() {
                 "Side");
 
     ImGui::Text("Room: %s", current_room == Room::KITCHEN ? "Kitchen" : "Bedroom");
+    ImGui::Text("Horror: %s", horror_mode ? "ON" : "OFF");
 
     ImGui::End();
     ImGui::Render();

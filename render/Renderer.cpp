@@ -81,6 +81,13 @@ void render(float dt) {
     glm::mat4 view = get_view();
     glm::mat4 projection = get_projection();
 
+    if (horror_mode){
+        const float t = static_cast<float>(glfwGetTime());
+        glm::vec3 shake(std::sin(t * 37.0f) * 2.0f, std::sin(t * 53.0f) * 2.0f, 0.0f);
+        float tilt = std::sin(t * 3.0f) * 1.5f;
+        view = glm::rotate(glm::mat4(1.0f), glm::radians(tilt), glm::vec3(0.0f, 0.0f, 1.0f)) * glm::translate(glm::mat4(1.0f), shake) * view;
+    }
+
     shader->setMat4("view", view);
     shader->setMat4("projection", projection);
 
@@ -88,18 +95,24 @@ void render(float dt) {
         const float time = static_cast<float>(glfwGetTime());
         const float pointPulse = 0.7f + 0.3f * std::sin(time * 1.4f);
         const float lampPulse = 0.6f + 0.4f * std::sin(time * 2.1f);
+
+        const float dim = horror_mode ? 0.35f : 1.0f;
+        const glm::vec3 tint = horror_mode ? glm::vec3(1.0f, 0.35f, 0.3f) : glm::vec3(1.0f);
+        const float flicker = (horror_mode && std::sin(time * 13.0f) * std::sin(time * 7.3f) > 0.4f) ? 0.1f : 1.0f;
+        const glm::vec3 swing = horror_mode ? glm::vec3(std::sin(time * 0.9f), 0.0f, std::sin(time * 0.6f)) * 150.0f : glm::vec3(0.0f);
+
         targetShader->setVec3("viewPosition", glm::vec3(glm::inverse(view)[3]));
         targetShader->setVec3("objectColor", glm::vec3(1.0f));
 
         targetShader->setVec3("directionalLight.direction", glm::normalize(glm::vec3(-0.35f, -1.0f, -0.25f)));
-        targetShader->setVec3("directionalLight.ambient", glm::vec3(0.12f, 0.14f, 0.18f));
-        targetShader->setVec3("directionalLight.diffuse", glm::vec3(0.38f, 0.43f, 0.54f));
-        targetShader->setVec3("directionalLight.specular", glm::vec3(0.24f));
+        targetShader->setVec3("directionalLight.ambient", glm::vec3(0.12f, 0.14f, 0.18f) * dim * tint);
+        targetShader->setVec3("directionalLight.diffuse", glm::vec3(0.38f, 0.43f, 0.54f) * dim * tint);
+        targetShader->setVec3("directionalLight.specular", glm::vec3(0.24f) * dim * tint);
 
-        targetShader->setVec3("pointLight.position", glm::vec3(SCENE_HALF_SIZE, SCENE_HEIGHT - 30.0f, SCENE_HALF_SIZE) + room_offset());
-        targetShader->setVec3("pointLight.ambient", glm::vec3(0.035f, 0.025f, 0.018f) * pointPulse);
-        targetShader->setVec3("pointLight.diffuse", glm::vec3(1.0f, 0.76f, 0.52f) * pointPulse);
-        targetShader->setVec3("pointLight.specular", glm::vec3(0.8f, 0.65f, 0.45f) * pointPulse);
+        targetShader->setVec3("pointLight.position", glm::vec3(SCENE_HALF_SIZE, SCENE_HEIGHT - 30.0f, SCENE_HALF_SIZE) + room_offset() + swing);
+        targetShader->setVec3("pointLight.ambient", glm::vec3(0.035f, 0.025f, 0.018f) * pointPulse * tint * flicker);
+        targetShader->setVec3("pointLight.diffuse", glm::vec3(1.0f, 0.76f, 0.52f) * pointPulse * tint * flicker);
+        targetShader->setVec3("pointLight.specular", glm::vec3(0.8f, 0.65f, 0.45f) * pointPulse * tint * flicker);
         targetShader->setFloat("pointLight.constant", 1.0f);
         targetShader->setFloat("pointLight.linear", 0.0010f);
         targetShader->setFloat("pointLight.quadratic", 0.0000015f);
@@ -109,9 +122,9 @@ void render(float dt) {
             : BEDROOM_LAMP_POSITION + glm::vec3(0.0f, BEDROOM_LAMP_SIZE.y * 0.8f, 0.0f);    // bedroom lamp
         targetShader->setVec3("spotLight.position", spotPosition);
         targetShader->setVec3("spotLight.direction", glm::vec3(0.0f, -1.0f, 0.0f));
-        targetShader->setVec3("spotLight.ambient", glm::vec3(0.018f, 0.012f, 0.006f) * lampPulse);
-        targetShader->setVec3("spotLight.diffuse", glm::vec3(1.0f, 0.68f, 0.34f) * lampPulse);
-        targetShader->setVec3("spotLight.specular", glm::vec3(0.9f, 0.65f, 0.36f) * lampPulse);
+        targetShader->setVec3("spotLight.ambient", glm::vec3(0.018f, 0.012f, 0.006f) * lampPulse * tint * flicker);
+        targetShader->setVec3("spotLight.diffuse", glm::vec3(1.0f, 0.68f, 0.34f) * lampPulse * tint * flicker);
+        targetShader->setVec3("spotLight.specular", glm::vec3(0.9f, 0.65f, 0.36f) * lampPulse * tint * flicker);
         targetShader->setFloat("spotLight.constant", 1.0f);
         targetShader->setFloat("spotLight.linear", 0.0015f);
         targetShader->setFloat("spotLight.quadratic", 0.000003f);

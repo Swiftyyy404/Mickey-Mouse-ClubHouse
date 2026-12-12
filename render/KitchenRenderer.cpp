@@ -2,6 +2,7 @@
 #include "AnimatedObject.h"
 #include "Object.h"
 #include "CONSTANTS.h"
+#include "State.h"
 
 #include <render/Renderer.h>
 
@@ -187,10 +188,20 @@ void render_kitchen(float dt, Shader& shader, Shader& animatedShader) {
     kitchenTable->draw(shader);
     kitchenChair->draw(shader);
 
-    oven->updateFrame(dt);
-    trashCan->updateFrame(dt);
-    fridge->updateFrame(dt);
-    cabinet->updateFrame(dt);
+    static bool wasHorror = false;
+    if (horror_mode != wasHorror) {
+        wasHorror = horror_mode;
+        for (AnimatedObject* o : {oven, trashCan, fridge, cabinet}) {
+            o->playAnimation(0, horror_mode);
+            if (!horror_mode) o->stopAnimation();
+        }
+    }
+    const float animDt = horror_mode ? dt * 0.4f : dt;
+
+    oven->updateFrame(animDt);
+    trashCan->updateFrame(animDt);
+    fridge->updateFrame(animDt);
+    cabinet->updateFrame(animDt);
 
     animatedShader.use();
     oven->draw(animatedShader);
