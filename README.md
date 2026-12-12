@@ -7,7 +7,7 @@ cmake -S . -B build -G Ninja
 
 Compile:
 ```powershell
-cmake --build build --target MickyMouseClubHouse
+cmake --build build --target MickyMouseClubHouse --parallel 4
 ```
 
 Run:

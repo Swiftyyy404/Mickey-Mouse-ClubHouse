@@ -25,19 +25,19 @@
 #define KITCHEN_FLOOR_SIZE (glm::vec3(ROOM_SIZE, 1.0f, ROOM_SIZE))
 #define KITCHEN_FLOOR_POSITION (glm::vec3(SCENE_HALF_SIZE, 0.0f, SCENE_HALF_SIZE))
 
-#define KITCHEN_STOVE_SIZE (glm::vec3(80.0f, 1.0f, 85.0f))
+#define KITCHEN_STOVE_SIZE (glm::vec3(80.0f, 181.46f, 85.0f))
 #define KITCHEN_STOVE_POSITION (glm::vec3(110.0f, 0.0f, 735.0f))
 
-#define KITCHEN_COUNTER_SIZE (glm::vec3(100.0f, 1.0f, 280.0f))
+#define KITCHEN_COUNTER_SIZE (glm::vec3(100.0f, 172.36f, 280.0f))
 #define KITCHEN_COUNTER_POSITION (glm::vec3(125.0f, 0.0f, 535.0f))
 
-#define KITCHEN_TABLE_SIZE (glm::vec3(215.0f, 1.0f, 95.0f))
+#define KITCHEN_TABLE_SIZE (glm::vec3(215.0f, 71.93f, 95.0f))
 #define KITCHEN_TABLE_POSITION (glm::vec3(780.0f, 0.0f, 430.0f))
 
-#define KITCHEN_CHAIR_SIZE (glm::vec3(50.0f, 1.0f, 55.0f))
+#define KITCHEN_CHAIR_SIZE (glm::vec3(50.0f, 100.59f, 55.0f))
 #define KITCHEN_CHAIR_POSITION (glm::vec3(780.0f, 0.0f, 515.0f))
 
-#define KITCHEN_OVEN_SIZE (glm::vec3(85.0f, 1.0f, 85.0f))
+#define KITCHEN_OVEN_SIZE (glm::vec3(85.0f, 170.28f, 85.0f))
 #define KITCHEN_OVEN_POSITION (glm::vec3(110.0f, 0.0f, 900.0f))
 
 #define KITCHEN_TRASH_CAN_SIZE (glm::vec3(40.0f, 60.0f, 40.0f))
@@ -54,16 +54,16 @@
 
 #define BEDROOM_TABLETOP_Y 70.6024f
 
-#define BEDROOM_LAMP_SIZE (glm::vec3(18.0f, 1.0f, 18.0f))
+#define BEDROOM_LAMP_SIZE (glm::vec3(18.0f, 47.23f, 18.0f))
 #define BEDROOM_LAMP_POSITION (glm::vec3(735.0f, BEDROOM_TABLETOP_Y, 1255.0f))
 
 #define BEDROOM_TABLE_SIZE (glm::vec3(200.0f, 80.0f, 75.0f))
 #define BEDROOM_TABLE_POSITION (glm::vec3(765.0f, 0.0f, 1255.0f))
 
-#define BEDROOM_BED_FRAME_SIZE (glm::vec3(210.0f, 1.0f, 300.0f))
+#define BEDROOM_BED_FRAME_SIZE (glm::vec3(210.0f, 180.07f, 300.0f))
 #define BEDROOM_BED_FRAME_POSITION (glm::vec3(765.0f, 0.0f, 1690.0f))
 
-#define BEDROOM_TV_SIZE (glm::vec3(84.70f, 1.0f, 83.78f))
+#define BEDROOM_TV_SIZE (glm::vec3(84.70f, 81.11f, 83.78f))
 #define BEDROOM_TV_POSITION (glm::vec3(580.0f, 0.0f, 1650.0f))
 
 

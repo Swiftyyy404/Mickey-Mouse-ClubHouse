@@ -7,14 +7,9 @@ struct Material {
 uniform Material material;
 uniform bool hasDiffuseTexture;
 uniform bool roomWalls;
-uniform bool roomDoorway;
 uniform vec3 objectColor;
 uniform vec4 baseColor;
 uniform vec3 viewPosition;
-uniform vec3 doorwayCenter;
-uniform float doorwayHalfWidth;
-uniform float doorwayHeight;
-uniform float doorwayDepth;
 uniform float roomHeight;
 
 struct DirectionalLight {
@@ -96,12 +91,6 @@ void main() {
 
     if (roomWalls && (abs(normal.y) > 0.5 ||
         worldPosition.y < 3.0 || worldPosition.y > roomHeight - 3.0))
-        discard;
-
-    if (roomWalls && roomDoorway &&
-        abs(worldPosition.z - doorwayCenter.z) < doorwayDepth &&
-        abs(worldPosition.x - doorwayCenter.x) < doorwayHalfWidth &&
-        worldPosition.y < doorwayHeight)
         discard;
 
     vec4 albedoSample = hasDiffuseTexture

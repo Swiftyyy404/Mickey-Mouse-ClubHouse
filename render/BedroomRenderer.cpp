@@ -6,6 +6,8 @@
 
 #include <glm/gtc/matrix_transform.hpp>
 
+#include <algorithm>
+
 namespace {
     constexpr auto getScale = [](glm::vec3 min, glm::vec3 max) {
         glm::vec3 size = max - min;
@@ -125,11 +127,12 @@ void init_bedroom() {
     const glm::vec3 bookMin = bedroomBookModel->getMin();
     const glm::vec3 bookMax = bedroomBookModel->getMax();
     const glm::vec3 bookFit = getScale(bookMin, bookMax) * BEDROOM_BOOK_SIZE;
-    glm::vec3 bookTranslate = BEDROOM_BOOK_POSITION + getTranslate(bookMin, bookMax) * bookFit;
-    bookTranslate.y = BEDROOM_BOOK_POSITION.y - bookMin.y * bookFit.y;
+    const float bookScale = std::min({bookFit.x, bookFit.y, bookFit.z});
+    glm::vec3 bookTranslate = BEDROOM_BOOK_POSITION + getTranslate(bookMin, bookMax) * bookScale;
+    bookTranslate.y = BEDROOM_BOOK_POSITION.y - bookMin.y * bookScale;
     const glm::vec3 bookRotate(0.0f);
 
-    bedroomBook->setScale(bookFit);
+    bedroomBook->setScale(glm::vec3(bookScale));
     bedroomBook->setPosition(bookTranslate);
     bedroomBook->setRotation(bookRotate);
     bedroomBook->playAnimation(0, true);
@@ -164,11 +167,12 @@ void init_bedroom() {
     const glm::vec3 phoneMin = bedroomPhoneModel->getMin();
     const glm::vec3 phoneMax = bedroomPhoneModel->getMax();
     const glm::vec3 phoneFit = getScale(phoneMin, phoneMax) * BEDROOM_PHONE_SIZE;
-    glm::vec3 phoneTranslate = BEDROOM_PHONE_POSITION + getTranslate(phoneMin, phoneMax) * phoneFit;
-    phoneTranslate.y = BEDROOM_PHONE_POSITION.y - phoneMin.y * phoneFit.y;
+    const float phoneScale = std::min({phoneFit.x, phoneFit.y, phoneFit.z});
+    glm::vec3 phoneTranslate = BEDROOM_PHONE_POSITION + getTranslate(phoneMin, phoneMax) * phoneScale;
+    phoneTranslate.y = BEDROOM_PHONE_POSITION.y - phoneMin.y * phoneScale;
     const glm::vec3 phoneRotate(0.0f);
 
-    bedroomPhone->setScale(phoneFit);
+    bedroomPhone->setScale(glm::vec3(phoneScale));
     bedroomPhone->setPosition(phoneTranslate);
     bedroomPhone->setRotation(phoneRotate);
     bedroomPhone->playAnimation(0, true);

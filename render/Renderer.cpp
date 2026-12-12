@@ -14,12 +14,6 @@
 #include <algorithm>
 #include <cmath>
 
-namespace {
-    constexpr float roomDoorwayHalfWidth = 115.0f;
-    constexpr float roomDoorwayHeight = 225.0f;
-    constexpr float roomDoorwayDepth = 14.0f;
-}
-
 Shader* shader;
 Shader* animatedShader;
 Model* emptyRoomModel;
@@ -125,18 +119,12 @@ void render(float dt) {
     };
     setLighting(shader);
     shader->setBool("roomWalls", false);
-    shader->setBool("roomDoorway", false);
-    shader->setVec3("doorwayCenter", glm::vec3(SCENE_HALF_SIZE, 0.0f, ROOM_SIZE));
-    shader->setFloat("doorwayHalfWidth", roomDoorwayHalfWidth);
-    shader->setFloat("doorwayHeight", roomDoorwayHeight);
-    shader->setFloat("doorwayDepth", roomDoorwayDepth);
     shader->setFloat("roomHeight", SCENE_HEIGHT);
 
     Object roomWalls(emptyRoomModel);
     roomWalls.setScale(glm::vec3(ROOM_SIZE / 10.0f, SCENE_HEIGHT / 10.0f, ROOM_SIZE / 10.0f));
     roomWalls.setRotation(glm::vec3(0.0f));
     shader->setBool("roomWalls", true);
-    shader->setBool("roomDoorway", true);
     shader->setVec3("objectColor", glm::vec3(0.72f, 0.62f, 0.49f));
     roomWalls.setPosition(glm::vec3(SCENE_HALF_SIZE, 1.15f, SCENE_HALF_SIZE));
     roomWalls.draw(*shader);
@@ -145,7 +133,6 @@ void render(float dt) {
     roomWalls.setPosition(glm::vec3(SCENE_HALF_SIZE, 1.15f, ROOM_SIZE * 1.5f));
     roomWalls.draw(*shader);
     shader->setBool("roomWalls", false);
-    shader->setBool("roomDoorway", false);
     shader->setVec3("objectColor", glm::vec3(1.0f));
 
     draw_player(*shader);
