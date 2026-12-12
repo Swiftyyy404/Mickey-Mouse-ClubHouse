@@ -38,7 +38,7 @@ inline bool hud_button(const char* label, bool active) {
 }
 
 inline void key_row(const char* key, const char* action) {
-    ImGui::TextColored(ImVec4(1.0f, 0.75f, 0.3f, 1.0f), "%s", key);
+    ImGui::TextColored(ImVec4(1.0f, 0.75f, 0.3f, 1.0f), key);
     ImGui::SameLine(140);
     ImGui::TextUnformatted(action);
 }
@@ -49,17 +49,16 @@ inline void draw_hud() {
     ImGui::NewFrame();
 
     ImGui::SetNextWindowPos(ImVec2(10, 10));
-    ImGui::Begin("Controls", nullptr, ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove);
+    ImGui::Begin("CONTROLS", nullptr, ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoMove);
 
-    ImGui::TextDisabled("CONTROLS");
-    key_row("W / S",       "Move forward / backward");
-    key_row("A / D",       "Move left / right");
-    key_row("Arrow keys",  "Turn view");
+    key_row("W / S", "Move forward / backward");
+    key_row("A / D", "Move left / right");
+    key_row("Arrow keys", "Turn view");
     key_row("Right mouse", "Drag to look");
-    key_row("E",           "Interact");
-    key_row("Q",           "Toggle horror");
-    key_row("R",           "Switch rooms");
-    key_row("Esc",         "Quit");
+    key_row("E", "Interact");
+    key_row("Q", "Toggle horror");
+    key_row("R", "Switch rooms");
+    key_row("Esc", "Quit");
 
     ImGui::Separator();
     ImGui::TextDisabled("CAMERA");
