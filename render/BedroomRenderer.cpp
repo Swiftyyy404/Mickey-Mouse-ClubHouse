@@ -198,7 +198,7 @@ void render_bedroom(float dt, Shader& shader, Shader& animatedShader) {
     if (horror_mode != wasHorror) {
         wasHorror = horror_mode;
         for (AnimatedObject* o : {bedroomBook, bedroomFan, bedroomCurtains, bedroomPhone}) {
-            o->playAnimation(0, horror_mode);
+            o->playAnimation((o == bedroomCurtains && horror_mode) ? 1 : 0, horror_mode);
             if (!horror_mode) o->stopAnimation();
         }
     }
