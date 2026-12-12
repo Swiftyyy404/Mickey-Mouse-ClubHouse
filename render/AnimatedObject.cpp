@@ -41,6 +41,19 @@ glm::vec3 AnimatedObject::getCenter() const {
     return glm::vec3(getTransform() * glm::vec4(center, 1.0f));
 }
 
+float AnimatedObject::getBoundingRadius() const {
+    const glm::vec3 size = (model->getMax() - model->getMin()) * scale;
+    return 0.5f * glm::length(size);
+}
+
+void AnimatedObject::setInteractionCameraSide(glm::vec3 side) {
+    interactionCameraSide = glm::normalize(side);
+}
+
+glm::vec3 AnimatedObject::getInteractionCameraSide() const {
+    return interactionCameraSide;
+}
+
 void AnimatedObject::playInteractionAnimation() {
     playAnimation(interactionClip);
 }

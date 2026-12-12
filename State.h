@@ -21,6 +21,8 @@ inline CameraView camera_view = CameraView::FIRST_PERSON;
 inline float aspect_ratio = SCREEN_WIDTH / SCREEN_HEIGHT;  // fel state 3ashan when window resizes, we can update this value
 inline Room current_room = Room::BEDROOM;
 
+inline bool interacting = false;
+
 inline glm::vec3 room_offset() {
     return glm::vec3(0.0f, 0.0f, current_room == Room::KITCHEN ? 0.0f : static_cast<float>(ROOM_SIZE));
 }

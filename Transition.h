@@ -1,6 +1,7 @@
 #pragma once
 
 #include <State.h>
+#include "InteractionThingy.h"
 #include <render/Renderer.h>
 #include <GLFW/glfw3.h>
 #include "CONSTANTS.h"
@@ -12,6 +13,13 @@ inline glm::dvec2 cur_mouse_position{0.0};
 
 
 inline void handle_interaction() {
+    if (interacting) {
+        if (interaction_phase == InteractionPhase::Playing)
+            interaction_object->stopAnimation();
+        interaction_phase = InteractionPhase::MovingBack;
+        return;
+    }
+
     const glm::vec3 eye = position + glm::vec3(0.0f, EYE_HEIGHT, 0.0f);
     const float roomStartZ = room_offset().z;
     const float minFacing = std::cos(glm::radians(static_cast<float>(INTERACTION_ANGLE)));
@@ -33,9 +41,8 @@ inline void handle_interaction() {
         }
     }
 
-    if (target) {
-        target->playInteractionAnimation();
-    }
+    if (target)
+        init(*target);
 }
 
 struct Obstacle {
@@ -68,9 +75,9 @@ inline bool hits_obstacle(glm::vec3 p) {
 }
 
 inline void key_callback(GLFWwindow* window, int key, int, int action, int) {
-    if(action != GLFW_PRESS) 
+    if (action != GLFW_PRESS || (interacting && key != GLFW_KEY_ESCAPE && key != GLFW_KEY_E))
         return;
-    
+
     switch(key) {
         case GLFW_KEY_ESCAPE:
             glfwSetWindowShouldClose(window, GLFW_TRUE);
@@ -101,12 +108,15 @@ inline void key_callback(GLFWwindow* window, int key, int, int action, int) {
 }
 
 inline void transition(GLFWwindow* window, float dt) {
-    float yaw = std::atan2(forward.z, forward.x);
-    float pitch = std::asin(std::clamp(forward.y, -1.0f, 1.0f));
-
     glfwGetCursorPos(window, &cur_mouse_position.x, &cur_mouse_position.y);
     glm::dvec2 delta = cur_mouse_position - prev_mouse_position;
     prev_mouse_position = cur_mouse_position;
+
+    if (interacting)
+        return;
+
+    float yaw = std::atan2(forward.z, forward.x);
+    float pitch = std::asin(std::clamp(forward.y, -1.0f, 1.0f));
 
     if (glfwGetMouseButton(window, GLFW_MOUSE_BUTTON_RIGHT) == GLFW_PRESS) {
         yaw += delta.x * MOUSE_SENSITIVITY;

@@ -135,6 +135,7 @@ void init_bedroom() {
     bedroomBook->setScale(glm::vec3(bookScale));
     bedroomBook->setPosition(bookTranslate);
     bedroomBook->setRotation(bookRotate);
+    bedroomBook->setInteractionCameraSide(glm::vec3(0.15f, 1.0f, -0.6f));
 
     bedroomFan = new AnimatedObject(bedroomFanModel);
     const glm::vec3 fanMin = bedroomFanModel->getMin();
@@ -147,6 +148,7 @@ void init_bedroom() {
     bedroomFan->setScale(fanFit);
     bedroomFan->setPosition(fanTranslate);
     bedroomFan->setRotation(fanRotate);
+    bedroomFan->setInteractionCameraSide(glm::vec3(0.6f, 0.25f, 1.0f));
 
     bedroomCurtains = new AnimatedObject(bedroomCurtainsModel, 1);
     const glm::vec3 curtainsMin = bedroomCurtainsModel->getMin();
@@ -159,6 +161,7 @@ void init_bedroom() {
     bedroomCurtains->setScale(curtainsFit);
     bedroomCurtains->setPosition(curtainsTranslate);
     bedroomCurtains->setRotation(curtainsRotate);
+    bedroomCurtains->setInteractionCameraSide(glm::vec3(0.0f, 0.0f, -1.0f));
 
     bedroomPhone = new AnimatedObject(bedroomPhoneModel);
     const glm::vec3 phoneMin = bedroomPhoneModel->getMin();
@@ -172,6 +175,7 @@ void init_bedroom() {
     bedroomPhone->setScale(glm::vec3(phoneScale));
     bedroomPhone->setPosition(phoneTranslate);
     bedroomPhone->setRotation(phoneRotate);
+    bedroomPhone->setInteractionCameraSide(glm::vec3(0.15f, 0.25f, 1.0f));
 
     animated_objects.insert(animated_objects.end(), {
         bedroomFan, bedroomCurtains,

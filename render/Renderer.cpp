@@ -6,6 +6,7 @@
 #include "BedroomRenderer.h"
 #include "CONSTANTS.h"
 #include "Player.h"
+#include <InteractionThingy.h>
 
 #include <glad/gl.h>
 #include <glm/gtc/matrix_transform.hpp>
@@ -19,6 +20,10 @@ Shader* animatedShader;
 Model* emptyRoomModel;
 
 static glm::mat4 get_view() {
+    if (interacting) {
+        return getCamera();
+    }
+
     const glm::vec3 up(0.0f, 1.0f, 0.0f);
     const glm::vec3 center = glm::vec3(SCENE_HALF_SIZE, SCENE_HEIGHT / 2.0f, SCENE_HALF_SIZE) + room_offset();
     const float far_away = SCENE_HALF_SIZE * 2.0f;
@@ -53,8 +58,10 @@ static glm::mat4 get_view() {
 }
 
 static glm::mat4 get_projection() {
-    if (camera_view == CameraView::FIRST_PERSON || camera_view == CameraView::THIRD_PERSON)
-        return glm::perspective(glm::radians(FOV), aspect_ratio, 1.0f, 3000.0f);
+    const glm::mat4 perspective = glm::perspective(glm::radians(FOV), aspect_ratio, 1.0f, 3000.0f);
+    if (camera_view == CameraView::FIRST_PERSON || camera_view == CameraView::THIRD_PERSON ||
+        (interacting && interaction_time >= 1.0f))
+        return perspective;
 
     float need_half_h = (camera_view == CameraView::TOP) ? SCENE_HALF_SIZE : (SCENE_HEIGHT / 2.0f);
 
@@ -62,7 +69,11 @@ static glm::mat4 get_projection() {
     float half_w = half_h * aspect_ratio;
 
     float near_plane = (camera_view == CameraView::TOP) ? 1.0f : SCENE_HALF_SIZE + 20.0f; // ebda2 el seeing cube men ba3d el wall
-    return glm::ortho(-half_w, half_w, -half_h, half_h, near_plane, 3000.0f);
+    const glm::mat4 overview = glm::ortho(-half_w, half_w, -half_h, half_h, near_plane, 3000.0f);
+    if (!interacting)
+        return overview;
+
+    return overview * (interaction_distance * (1.0f - interaction_time)) + perspective * interaction_time;
 }
 
 void init_renderer() {
@@ -136,7 +147,8 @@ void render(float dt) {
     shader->setBool("roomWalls", false);
     shader->setVec3("objectColor", glm::vec3(1.0f));
 
-    draw_player(*shader);
+    if (!interacting || interaction_time < 1.0f)
+        draw_player(*shader);
     animatedShader->use();
     setLighting(animatedShader);
     animatedShader->setMat4("view", view);
@@ -144,6 +156,10 @@ void render(float dt) {
 
     render_kitchen(dt, *shader, *animatedShader);
     render_bedroom(dt, *shader, *animatedShader);
+
+    if (interacting) {
+        upd(dt);
+    }
 }
 
 

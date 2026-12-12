@@ -12,6 +12,9 @@ class AnimatedObject {
     void setScale(glm::vec3 _scale);
 
     glm::vec3 getCenter() const;
+    float getBoundingRadius() const;
+    void setInteractionCameraSide(glm::vec3 side);
+    glm::vec3 getInteractionCameraSide() const;
     void playInteractionAnimation();
     void playAnimation(int index, bool loop = false);
     void stopAnimation();
@@ -31,4 +34,5 @@ class AnimatedObject {
     glm::vec3 pos{0.0f};
     glm::vec3 rotation{0.0f};
     glm::vec3 scale{1.0f};
+    glm::vec3 interactionCameraSide{0.0f, 0.0f, 1.0f};
 };

@@ -128,6 +128,7 @@ void init_kitchen() {
     oven->setScale(ovenFit);
     oven->setPosition(ovenTranslate);
     oven->setRotation(ovenRotate);
+    oven->setInteractionCameraSide(glm::vec3(1.0f, -0.2f, -0.25f));
 
     trashCan = new AnimatedObject(trashCanModel);
     const glm::vec3 trashCanMin = trashCanModel->getMin();
@@ -140,6 +141,7 @@ void init_kitchen() {
     trashCan->setScale(trashCanFit);
     trashCan->setPosition(trashCanTranslate);
     trashCan->setRotation(trashCanRotate);
+    trashCan->setInteractionCameraSide(glm::vec3(1.0f, 0.6f, 0.3f));
 
     fridge = new AnimatedObject(fridgeModel);
     const glm::vec3 fridgeMin = fridgeModel->getMin();
@@ -154,6 +156,7 @@ void init_kitchen() {
     fridge->setScale(glm::vec3(fridgeFit.z, fridgeFit.y, fridgeFit.x));
     fridge->setPosition(fridgeTranslate);
     fridge->setRotation(fridgeRotate);
+    fridge->setInteractionCameraSide(glm::vec3(1.0f, 0.0f, 0.25f));
 
     cabinet = new AnimatedObject(cabinetModel);
     const glm::vec3 cabinetMin = cabinetModel->getMin();
@@ -168,6 +171,7 @@ void init_kitchen() {
     cabinet->setScale(cabinetFit);
     cabinet->setPosition(cabinetTranslate);
     cabinet->setRotation(cabinetRotate);
+    cabinet->setInteractionCameraSide(glm::vec3(-1.0f, 0.0f, -0.25f));
 
     animated_objects.insert(animated_objects.end(), {
         oven, trashCan,
