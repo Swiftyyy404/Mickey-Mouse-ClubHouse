@@ -88,16 +88,16 @@ inline void key_callback(GLFWwindow* window, int key, int, int action, int) {
             glfwSetWindowShouldClose(window, GLFW_TRUE);
             break;
         case GLFW_KEY_1:
-            camera_view = CameraView::TOP;
+            set_camera_view(CameraView::TOP);
             break;
         case GLFW_KEY_2:
-            camera_view = CameraView::FRONT;
+            set_camera_view(CameraView::FRONT);
             break;
         case GLFW_KEY_3:
-            camera_view = CameraView::SIDE;
+            set_camera_view(CameraView::SIDE);
             break;
         case GLFW_KEY_4:
-            camera_view = (camera_view == CameraView::FIRST_PERSON)? CameraView::THIRD_PERSON : CameraView::FIRST_PERSON;
+            set_camera_view(camera_view == CameraView::FIRST_PERSON ? CameraView::THIRD_PERSON : CameraView::FIRST_PERSON);
             break;
         case GLFW_KEY_E:
             handle_interaction();
@@ -153,15 +153,28 @@ inline void transition(GLFWwindow* window, float dt) {
     if (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS) move += r;
     if (glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS) move -= r;
 
+    const glm::vec3 room = room_offset();
     if (glm::length(move) > 0.0f) {
+        const auto playStep = [](float current, float proposed, float lower, float upper) {
+            static double nextStep = 0.0;
+            const double now = glfwGetTime();
+            if (now >= nextStep && current != std::clamp(proposed, lower, upper)) {
+                audio_manager.play_sound("sounds/walking.wav");
+                nextStep = now + 0.4;
+            }
+        };
+
         glm::vec3 position_change = move * SPEED * dt;
-        if(!hits_obstacle(position + glm::vec3(position_change.x, 0.0f, 0.0f)))
+        if(!hits_obstacle(position + glm::vec3(position_change.x, 0.0f, 0.0f))) {
+            playStep(position.x, position.x + position_change.x, PLAYER_RADIUS, room_size().x - PLAYER_RADIUS);
             position.x += position_change.x;
-        if(!hits_obstacle(position + glm::vec3(0.0f, 0.0f, position_change.z)))
+        }
+        if(!hits_obstacle(position + glm::vec3(0.0f, 0.0f, position_change.z))) {
+            playStep(position.z, position.z + position_change.z, room.z + PLAYER_RADIUS, room.z + room_size().z - PLAYER_RADIUS);
             position.z += position_change.z;
+        }
     }
 
-    glm::vec3 room = room_offset();
     const glm::vec3 unclamped = position;
     position.x = std::clamp(position.x, PLAYER_RADIUS, room_size().x - PLAYER_RADIUS);
     position.z = std::clamp(position.z, room.z + PLAYER_RADIUS, room.z + room_size().z - PLAYER_RADIUS);
