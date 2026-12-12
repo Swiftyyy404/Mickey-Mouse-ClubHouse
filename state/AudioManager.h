@@ -13,7 +13,7 @@ class AudioManager {
   public:
     bool soundOn = true, musicOn = true;
     int soundVolume = 100;
-    int musicVolume = 100;
+    int musicVolume = 70;
 
     AudioManager();
 
