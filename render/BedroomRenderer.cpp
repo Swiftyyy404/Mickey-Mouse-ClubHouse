@@ -1,6 +1,7 @@
 #include "BedroomRenderer.h"
 
 #include "AnimatedObject.h"
+#include <render/Renderer.h>
 #include "Object.h"
 #include "CONSTANTS.h"
 
@@ -44,7 +45,6 @@ namespace {
     AnimatedObject* bedroomFan;
     AnimatedObject* bedroomCurtains;
     AnimatedObject* bedroomPhone;
-
 }
 
 void init_bedroom() {
@@ -135,7 +135,6 @@ void init_bedroom() {
     bedroomBook->setScale(glm::vec3(bookScale));
     bedroomBook->setPosition(bookTranslate);
     bedroomBook->setRotation(bookRotate);
-    bedroomBook->playAnimation(0, true);
 
     bedroomFan = new AnimatedObject(bedroomFanModel);
     const glm::vec3 fanMin = bedroomFanModel->getMin();
@@ -148,7 +147,6 @@ void init_bedroom() {
     bedroomFan->setScale(fanFit);
     bedroomFan->setPosition(fanTranslate);
     bedroomFan->setRotation(fanRotate);
-    bedroomFan->playAnimation(0, true);
 
     bedroomCurtains = new AnimatedObject(bedroomCurtainsModel);
     const glm::vec3 curtainsMin = bedroomCurtainsModel->getMin();
@@ -161,7 +159,6 @@ void init_bedroom() {
     bedroomCurtains->setScale(curtainsFit);
     bedroomCurtains->setPosition(curtainsTranslate);
     bedroomCurtains->setRotation(curtainsRotate);
-    bedroomCurtains->playAnimation(1, true);
 
     bedroomPhone = new AnimatedObject(bedroomPhoneModel);
     const glm::vec3 phoneMin = bedroomPhoneModel->getMin();
@@ -175,7 +172,15 @@ void init_bedroom() {
     bedroomPhone->setScale(glm::vec3(phoneScale));
     bedroomPhone->setPosition(phoneTranslate);
     bedroomPhone->setRotation(phoneRotate);
-    bedroomPhone->playAnimation(0, true);
+
+    animated_objects.insert(animated_objects.end(), {
+        bedroomFan, bedroomCurtains,
+        bedroomPhone, bedroomBook
+    });
+    static_objects.insert(static_objects.end(), {
+        bedroomTable, bedroomLamp,
+        bedroomBedFrame, bedroomTv
+    });
 }
 
 void render_bedroom(float dt, Shader& shader, Shader& animatedShader) {

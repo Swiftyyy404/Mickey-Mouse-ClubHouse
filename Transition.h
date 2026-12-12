@@ -1,6 +1,7 @@
 #pragma once
 
 #include <State.h>
+#include <render/Renderer.h>
 #include <GLFW/glfw3.h>
 #include "CONSTANTS.h"
 #include <algorithm>
@@ -80,8 +81,30 @@ inline void transition(GLFWwindow* window, float dt) {
     if (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS) move += r;
     if (glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS) move -= r;
 
-    if (glm::length(move) > 0.0f)
+    bool ok = glm::length(move) > 0.0f;
+
+    for (const AnimatedObject* o : animated_objects) {
+        auto min = o->getMin();
+        auto max = o->getMax();
+
+        if (((position + move * SPEED * dt).x >= min.x && (position + move * SPEED * dt).x <= max.x) &&
+            (position + move * SPEED * dt).y >= min.y && (position + move * SPEED * dt).y <= max.y) {
+            // ok = false;
+        }    
+    }   
+    for (const Object* o : static_objects) {
+        auto min = o->getMin();
+        auto max = o->getMax();
+    
+        if (((position + move * SPEED * dt).x >= min.x && (position + move * SPEED * dt).x <= max.x) &&
+            (position + move * SPEED * dt).y >= min.y && (position + move * SPEED * dt).y <= max.y) {
+            // ok = false;
+        }    
+    }   
+
+    if (ok) {
         position += move * SPEED * dt;
+    }
 
     glm::vec3 room = room_offset();
     position.x = std::clamp(position.x, PLAYER_RADIUS, ROOM_SIZE - PLAYER_RADIUS);
