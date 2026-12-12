@@ -116,7 +116,6 @@ inline void transition(GLFWwindow* window, float dt) {
             position.x += position_change.x;
         if(!hits_obstacle(position + glm::vec3(0.0f, 0.0f, position_change.z)))
             position.z += position_change.z;
-
     }
 
     glm::vec3 room = room_offset();
