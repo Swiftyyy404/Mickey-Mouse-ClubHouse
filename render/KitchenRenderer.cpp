@@ -133,7 +133,7 @@ void init_kitchen() {
     const glm::vec3 trashCanFit = getScale(trashCanMin, trashCanMax) * KITCHEN_TRASH_CAN_SIZE;
     glm::vec3 trashCanTranslate = KITCHEN_TRASH_CAN_POSITION + getTranslate(trashCanMin, trashCanMax) * trashCanFit;
     trashCanTranslate.y = KITCHEN_TRASH_CAN_POSITION.y - trashCanMin.y * trashCanFit.y;
-    const glm::vec3 trashCanRotate(0.0f);
+    const glm::vec3 trashCanRotate(0.0f, 180.0f, 0.0f);
 
     trashCan->setScale(trashCanFit);
     trashCan->setPosition(trashCanTranslate);
