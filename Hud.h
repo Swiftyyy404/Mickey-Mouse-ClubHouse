@@ -63,20 +63,29 @@ inline void draw_hud() {
     ImGui::Separator();
     ImGui::TextDisabled("CAMERA");
 
-    if (hud_button("[1] Top", camera_view == CameraView::TOP))
+    if (hud_button("[1] Top", camera_view == CameraView::TOP)) {
         camera_view = CameraView::TOP;
+        audio_manager.play_sound("sounds/camera-switch.wav");
+    }
     ImGui::SameLine();
 
-    if (hud_button("[2] Front", camera_view == CameraView::FRONT))
+    if (hud_button("[2] Front", camera_view == CameraView::FRONT)) {
         camera_view = CameraView::FRONT;
+        audio_manager.play_sound("sounds/camera-switch.wav");
+    }
     ImGui::SameLine();
 
-    if (hud_button("[3] Side", camera_view == CameraView::SIDE))
+    if (hud_button("[3] Side", camera_view == CameraView::SIDE)) {
         camera_view = CameraView::SIDE;
+        audio_manager.play_sound("sounds/camera-switch.wav");
+    }
     ImGui::SameLine();
 
-    if (hud_button("[4] Perspective", camera_view == CameraView::FIRST_PERSON || camera_view == CameraView::THIRD_PERSON))
+    if (hud_button("[4] Perspective", camera_view == CameraView::FIRST_PERSON || camera_view == CameraView::THIRD_PERSON)) {
         camera_view = (camera_view == CameraView::FIRST_PERSON) ? CameraView::THIRD_PERSON : CameraView::FIRST_PERSON;
+        audio_manager.play_sound("sounds/camera-switch.wav");
+    }
+        
 
     ImGui::Text("Mode: %s",
                 camera_view == CameraView::FIRST_PERSON? "First person" :

@@ -24,6 +24,13 @@ inline Room current_room = Room::BEDROOM;
 inline bool horror_mode = false;
 inline AudioManager audio_manager;
 
+inline void set_camera_view(CameraView view) {
+    if (camera_view != view) {
+        camera_view = view;
+        audio_manager.play_sound("sounds/camera-switch.wav");
+    }
+}
+
 inline bool interacting = false;
 
 inline glm::vec3 room_offset() {
